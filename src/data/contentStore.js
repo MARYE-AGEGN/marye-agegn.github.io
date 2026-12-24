@@ -45,6 +45,16 @@ function saveLocalData(key, data) {
 // ------------------------------------------------------------------------------
 // 1. POSTS / ARTICLES
 // ------------------------------------------------------------------------------
+function normalizePostRecord(post) {
+  if (!post) return post;
+  return {
+    ...post,
+    cover_image: post.cover_image || post.featured_image || null,
+    featured_image: post.featured_image || post.cover_image || null,
+    tags: Array.isArray(post.tags) ? post.tags : [],
+  };
+}
+
 export async function getPosts(includeDrafts = false) {
   if (isSupabaseConfigured && supabase) {
     try {
@@ -54,14 +64,14 @@ export async function getPosts(includeDrafts = false) {
       }
       const { data, error } = await query;
       if (!error && data && data.length > 0) {
-        return data;
+        return data.map(normalizePostRecord);
       }
     } catch (err) {
       console.warn('Supabase getPosts error, falling back to local store:', err);
     }
   }
 
-  const localPosts = getLocalData(LOCAL_STORAGE_POSTS_KEY, siteData.posts || []);
+  const localPosts = getLocalData(LOCAL_STORAGE_POSTS_KEY, siteData.posts || []).map(normalizePostRecord);
   return includeDrafts ? localPosts : localPosts.filter((p) => p.status === 'published');
 }
 
@@ -71,16 +81,40 @@ export async function getPostBySlug(slug) {
 }
 
 export async function savePost(postData) {
+  const now = new Date().toISOString();
+  const cleanTags = Array.isArray(postData.tags)
+    ? postData.tags.map((t) => String(t).trim()).filter(Boolean)
+    : typeof postData.tags === 'string'
+    ? postData.tags.split(',').map((t) => t.trim()).filter(Boolean)
+    : [];
+
+  const publishedAt =
+    postData.status === 'published'
+      ? (postData.published_at || now)
+      : (postData.published_at || null);
+
+  const dbPayload = {
+    title: String(postData.title || '').trim(),
+    slug: String(postData.slug || `post-${Date.now()}`).trim(),
+    excerpt: String(postData.excerpt || '').trim(),
+    content: String(postData.content || ''),
+    cover_image: postData.cover_image || postData.featured_image || null,
+    category: String(postData.category || 'Clinical Engineering').trim(),
+    tags: cleanTags,
+    reading_time: String(postData.reading_time || '5 min read').trim(),
+    status: postData.status || 'draft',
+    published_at: publishedAt,
+    updated_at: now,
+  };
+
   if (isSupabaseConfigured && supabase) {
     try {
-      if (postData.id && !postData.id.startsWith('post-')) {
-        const { data, error } = await supabase.from('posts').update(postData).eq('id', postData.id).select().single();
-        if (!error && data) return { success: true, post: data };
+      if (postData.id && !String(postData.id).startsWith('post-')) {
+        const { data, error } = await supabase.from('posts').update(dbPayload).eq('id', postData.id).select().single();
+        if (!error && data) return { success: true, post: normalizePostRecord(data) };
       } else {
-        const insertPayload = { ...postData };
-        delete insertPayload.id;
-        const { data, error } = await supabase.from('posts').insert([insertPayload]).select().single();
-        if (!error && data) return { success: true, post: data };
+        const { data, error } = await supabase.from('posts').insert([dbPayload]).select().single();
+        if (!error && data) return { success: true, post: normalizePostRecord(data) };
       }
     } catch (err) {
       console.error('Supabase savePost error, saving to local fallback:', err);
@@ -89,20 +123,21 @@ export async function savePost(postData) {
 
   // Local fallback persistence
   const current = getLocalData(LOCAL_STORAGE_POSTS_KEY, siteData.posts || []);
+  let savedLocal;
   let updated;
   if (postData.id) {
-    updated = current.map((p) => (p.id === postData.id ? { ...p, ...postData, updated_at: new Date().toISOString() } : p));
+    savedLocal = normalizePostRecord({ ...postData, ...dbPayload });
+    updated = current.map((p) => (p.id === postData.id ? { ...p, ...savedLocal } : p));
   } else {
-    const newPost = {
-      ...postData,
+    savedLocal = normalizePostRecord({
+      ...dbPayload,
       id: `post-${Date.now()}`,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-    updated = [newPost, ...current];
+      created_at: now,
+    });
+    updated = [savedLocal, ...current];
   }
   saveLocalData(LOCAL_STORAGE_POSTS_KEY, updated);
-  return { success: true, post: postData };
+  return { success: true, post: savedLocal };
 }
 
 export async function deletePost(id) {
@@ -267,29 +302,46 @@ export async function deleteDocument(id) {
 // ------------------------------------------------------------------------------
 // 4. MEDIA ITEMS
 // ------------------------------------------------------------------------------
+function normalizeMediaRecord(item) {
+  if (!item) return item;
+  const resolvedUrl = item.file_url || item.embed_url || '';
+  return {
+    ...item,
+    file_url: resolvedUrl,
+    embed_url: item.embed_url || resolvedUrl,
+  };
+}
+
 export async function getMediaItems() {
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase.from('media_items').select('*').order('created_at', { ascending: false });
-      if (!error && data && data.length > 0) return data;
+      if (!error && data && data.length > 0) return data.map(normalizeMediaRecord);
     } catch (err) {
       console.warn('Supabase getMediaItems error:', err);
     }
   }
-  return getLocalData(LOCAL_STORAGE_MEDIA_KEY, siteData.media || []);
+  return getLocalData(LOCAL_STORAGE_MEDIA_KEY, siteData.media || []).map(normalizeMediaRecord);
 }
 
 export async function saveMediaItem(mediaData) {
+  const dbPayload = {
+    title: String(mediaData.title || '').trim(),
+    description: String(mediaData.description || '').trim(),
+    media_type: String(mediaData.media_type || 'video').trim(),
+    embed_url: String(mediaData.embed_url || mediaData.file_url || '').trim(),
+    category: String(mediaData.category || 'Presentation').trim(),
+    status: mediaData.status || 'published',
+  };
+
   if (isSupabaseConfigured && supabase) {
     try {
-      if (mediaData.id && !mediaData.id.startsWith('media-')) {
-        const { data, error } = await supabase.from('media_items').update(mediaData).eq('id', mediaData.id).select().single();
-        if (!error && data) return { success: true, item: data };
+      if (mediaData.id && !String(mediaData.id).startsWith('media-')) {
+        const { data, error } = await supabase.from('media_items').update(dbPayload).eq('id', mediaData.id).select().single();
+        if (!error && data) return { success: true, item: normalizeMediaRecord(data) };
       } else {
-        const insertPayload = { ...mediaData };
-        delete insertPayload.id;
-        const { data, error } = await supabase.from('media_items').insert([insertPayload]).select().single();
-        if (!error && data) return { success: true, item: data };
+        const { data, error } = await supabase.from('media_items').insert([dbPayload]).select().single();
+        if (!error && data) return { success: true, item: normalizeMediaRecord(data) };
       }
     } catch (err) {
       console.error(err);
@@ -297,19 +349,22 @@ export async function saveMediaItem(mediaData) {
   }
 
   const current = getLocalData(LOCAL_STORAGE_MEDIA_KEY, siteData.media || []);
+  let savedLocal;
   let updated;
   if (mediaData.id) {
-    updated = current.map((m) => (m.id === mediaData.id ? { ...m, ...mediaData } : m));
+    savedLocal = normalizeMediaRecord({ ...mediaData, ...dbPayload, file_url: dbPayload.embed_url });
+    updated = current.map((m) => (m.id === mediaData.id ? { ...m, ...savedLocal } : m));
   } else {
-    const newItem = {
-      ...mediaData,
+    savedLocal = normalizeMediaRecord({
+      ...dbPayload,
+      file_url: dbPayload.embed_url,
       id: `media-${Date.now()}`,
       created_at: new Date().toISOString(),
-    };
-    updated = [newItem, ...current];
+    });
+    updated = [savedLocal, ...current];
   }
   saveLocalData(LOCAL_STORAGE_MEDIA_KEY, updated);
-  return { success: true, item: mediaData };
+  return { success: true, item: savedLocal };
 }
 
 export async function deleteMediaItem(id) {

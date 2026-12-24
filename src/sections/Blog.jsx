@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getPosts } from '../data/contentStore';
+import { renderRichMarkdown } from '../utils/richMarkdown';
 
 export function Blog() {
   const [posts, setPosts] = useState([]);
@@ -101,8 +102,25 @@ export function Blog() {
           </div>
         ) : (
           <div className="blog-grid">
-            {filteredPosts.map((post) => (
+            {filteredPosts.map((post) => {
+              const coverImg = post.cover_image || post.featured_image;
+              return (
               <article key={post.id} className="blog-card card">
+                {coverImg && (
+                  <img
+                    src={coverImg}
+                    alt={post.featured_image_alt || post.title}
+                    style={{
+                      width: '100%',
+                      height: '180px',
+                      objectFit: 'cover',
+                      borderRadius: 'var(--radius-sm)',
+                      marginBottom: 'var(--space-4)',
+                      border: '1px solid var(--color-border)',
+                    }}
+                    loading="lazy"
+                  />
+                )}
                 <div className="blog-card-header">
                   <span className="badge category-badge">{post.category}</span>
                   <span className="reading-time">{post.reading_time || '5 min read'}</span>
@@ -135,7 +153,8 @@ export function Blog() {
                   </button>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -144,7 +163,7 @@ export function Blog() {
           <div className="modal-backdrop" onClick={() => setActivePost(null)} role="dialog" aria-modal="true">
             <div className="modal-dialog article-reader-dialog" onClick={(e) => e.stopPropagation()}>
               <div className="modal-header">
-                <div className="modal-meta">
+                <div className="modal-meta" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
                   <span className="badge category-badge">{activePost.category}</span>
                   <span className="reading-time">{activePost.reading_time}</span>
                   <span className="publish-date">
@@ -162,29 +181,27 @@ export function Blog() {
               </div>
 
               <div className="modal-body">
+                {(activePost.cover_image || activePost.featured_image) && (
+                  <img
+                    src={activePost.cover_image || activePost.featured_image}
+                    alt={activePost.featured_image_alt || activePost.title}
+                    style={{
+                      width: '100%',
+                      maxHeight: '320px',
+                      objectFit: 'cover',
+                      borderRadius: 'var(--radius-md)',
+                      marginBottom: 'var(--space-5)',
+                      border: '1px solid var(--color-border)',
+                    }}
+                  />
+                )}
                 <h2 className="article-title">{activePost.title}</h2>
                 <p className="article-lead-excerpt">{activePost.excerpt}</p>
 
                 <hr className="divider" />
 
                 <div className="article-content-body">
-                  {activePost.content.split('\n\n').map((paragraph, idx) => {
-                    if (paragraph.startsWith('### ')) {
-                      return <h3 key={idx} className="content-h3">{paragraph.replace('### ', '')}</h3>;
-                    }
-                    if (paragraph.startsWith('1. ') || paragraph.startsWith('2. ') || paragraph.startsWith('3. ')) {
-                      return (
-                        <p key={idx} className="content-p numbered-item">
-                          {paragraph}
-                        </p>
-                      );
-                    }
-                    return (
-                      <p key={idx} className="content-p">
-                        {paragraph}
-                      </p>
-                    );
-                  })}
+                  {renderRichMarkdown(activePost.content)}
                 </div>
 
                 {activePost.tags && (

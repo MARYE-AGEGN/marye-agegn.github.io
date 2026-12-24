@@ -32,7 +32,14 @@ import { getMediaLibrary } from '../../data/mediaStore';
 import { UniversalFileUploader } from '../../components/common/UniversalFileUploader';
 import { MediaLibrary } from '../../components/admin/MediaLibrary';
 import { ConsultationWorkspace } from '../../components/admin/ConsultationWorkspace';
-import { getGeminiApiKey, setGeminiApiKey } from '../../services/ai/geminiService';
+import {
+  getGeminiApiKey,
+  setGeminiApiKey,
+  generateHumanizedArticle,
+  humanizeAndFormatArticle,
+  generateHumanizedMediaCopy,
+} from '../../services/ai/geminiService';
+import { renderRichMarkdown } from '../../utils/richMarkdown';
 
 export function AdminDashboard() {
   // Authentication & Admin Authorization state
@@ -106,9 +113,19 @@ export function AdminDashboard() {
 
   // Form states
   const [editingPost, setEditingPost] = useState(null);
+  const [aiPostPrompt, setAiPostPrompt] = useState('');
+  const [aiPostTone, setAiPostTone] = useState('first_person');
+  const [aiPostLength, setAiPostLength] = useState('standard');
+  const [aiPostLoading, setAiPostLoading] = useState(false);
+  const [aiPostError, setAiPostError] = useState('');
+  const [showPostPreview, setShowPostPreview] = useState(false);
+
   const [editingResearch, setEditingResearch] = useState(null);
   const [editingDoc, setEditingDoc] = useState(null);
   const [editingMedia, setEditingMedia] = useState(null);
+  const [aiMediaPrompt, setAiMediaPrompt] = useState('');
+  const [aiMediaLoading, setAiMediaLoading] = useState(false);
+  const [aiMediaError, setAiMediaError] = useState('');
   const [webinarList, setWebinarList] = useState([]);
   const [editingWebinar, setEditingWebinar] = useState(null);
 
@@ -520,8 +537,97 @@ export function AdminDashboard() {
     e.preventDefault();
     await savePost(editingPost);
     setEditingPost(null);
+    setShowPostPreview(false);
+    setAiPostPrompt('');
+    setAiPostError('');
     setRefreshTrigger((prev) => prev + 1);
     showToast('Article saved successfully');
+  }
+
+  async function handlePublishPostNow() {
+    if (!editingPost?.title?.trim() || !editingPost?.content?.trim()) {
+      setAiPostError('Add a title and article content before publishing.');
+      return;
+    }
+    await savePost({
+      ...editingPost,
+      status: 'published',
+      published_at: editingPost.published_at || new Date().toISOString(),
+    });
+    setEditingPost(null);
+    setShowPostPreview(false);
+    setAiPostPrompt('');
+    setAiPostError('');
+    setRefreshTrigger((prev) => prev + 1);
+    showToast('Article published live!');
+  }
+
+  async function handleAiDraftPost() {
+    if (!editingPost) return;
+    setAiPostError('');
+    const topicInput = (aiPostPrompt || editingPost.title || '').trim();
+    if (!topicInput) {
+      setAiPostError('Enter a topic or rough notes first so the AI can draft your article.');
+      return;
+    }
+    setAiPostLoading(true);
+    try {
+      const draft = await generateHumanizedArticle({
+        topic: editingPost.title || topicInput,
+        notes: aiPostPrompt,
+        category: editingPost.category || 'Clinical Engineering',
+        tone: aiPostTone,
+        length: aiPostLength,
+      });
+      setEditingPost((prev) => ({
+        ...prev,
+        title: draft.title || prev.title,
+        slug: prev.id ? prev.slug : (draft.slug || prev.slug),
+        excerpt: draft.excerpt || prev.excerpt,
+        content: draft.content || prev.content,
+        tags: draft.tags || prev.tags,
+        reading_time: draft.reading_time || prev.reading_time,
+      }));
+      setShowPostPreview(true);
+      showToast('Humanized article drafted — review & publish!');
+    } catch (err) {
+      setAiPostError(err?.message || 'Could not draft article. Check your Gemini API key in Platform Settings.');
+    } finally {
+      setAiPostLoading(false);
+    }
+  }
+
+  async function handleAiHumanizePost() {
+    if (!editingPost) return;
+    setAiPostError('');
+    if (!String(editingPost.content || aiPostPrompt || '').trim()) {
+      setAiPostError('Write or paste rough draft text first, then click Humanize & Format.');
+      return;
+    }
+    setAiPostLoading(true);
+    try {
+      const revised = await humanizeAndFormatArticle({
+        title: editingPost.title,
+        excerpt: editingPost.excerpt,
+        content: editingPost.content || aiPostPrompt,
+        category: editingPost.category || 'Clinical Engineering',
+        tone: aiPostTone,
+      });
+      setEditingPost((prev) => ({
+        ...prev,
+        title: revised.title || prev.title,
+        excerpt: revised.excerpt || prev.excerpt,
+        content: revised.content || prev.content,
+        tags: revised.tags || prev.tags,
+        reading_time: revised.reading_time || prev.reading_time,
+      }));
+      setShowPostPreview(true);
+      showToast('Article humanized and formatted!');
+    } catch (err) {
+      setAiPostError(err?.message || 'Could not humanize draft. Check your Gemini API key.');
+    } finally {
+      setAiPostLoading(false);
+    }
   }
 
   async function handleDeletePost(id) {
@@ -580,8 +686,45 @@ export function AdminDashboard() {
     e.preventDefault();
     await saveMediaItem(editingMedia);
     setEditingMedia(null);
+    setAiMediaPrompt('');
+    setAiMediaError('');
     setRefreshTrigger((prev) => prev + 1);
     showToast('Media item saved');
+  }
+
+  async function handleAiDraftMedia(mode = 'draft') {
+    if (!editingMedia) return;
+    setAiMediaError('');
+    const hasInput = mode === 'humanize'
+      ? (editingMedia.description || aiMediaPrompt || editingMedia.title)
+      : (aiMediaPrompt || editingMedia.title || editingMedia.description);
+    if (!String(hasInput || '').trim()) {
+      setAiMediaError('Enter a short topic, notes, or description first.');
+      return;
+    }
+    setAiMediaLoading(true);
+    try {
+      const copy = await generateHumanizedMediaCopy({
+        topic: aiMediaPrompt || editingMedia.title,
+        notes: aiMediaPrompt,
+        mediaType: editingMedia.media_type || 'video',
+        category: editingMedia.category || 'Presentation',
+        existingTitle: editingMedia.title,
+        existingDescription: editingMedia.description,
+        mode,
+      });
+      setEditingMedia((prev) => ({
+        ...prev,
+        title: copy.title || prev.title,
+        category: copy.category || prev.category,
+        description: copy.description || prev.description,
+      }));
+      showToast('Media title & description updated!');
+    } catch (err) {
+      setAiMediaError(err?.message || 'Could not generate media copy. Check your Gemini API key.');
+    } finally {
+      setAiMediaLoading(false);
+    }
   }
 
   async function handleDeleteMedia(id) {
@@ -2052,6 +2195,124 @@ export function AdminDashboard() {
                     />
                   </div>
 
+                  {/* AI Writing & Humanizer Assistant */}
+                  <div
+                    style={{
+                      background: 'linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%)',
+                      border: '1.5px solid #7dd3fc',
+                      borderLeft: '4px solid #0284c7',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '16px',
+                    }}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <strong style={{ color: '#0369a1', fontSize: '0.92rem' }}>
+                          ✨ AI Writing &amp; Humanizer Assistant
+                        </strong>
+                        <span className="review-type-badge">Gemini Powered</span>
+                      </div>
+                      <span style={{ fontSize: '0.72rem', color: '#475569' }}>
+                        Drafts natural, anti-cliché Markdown ready to publish
+                      </span>
+                    </div>
+
+                    <textarea
+                      rows="2"
+                      value={aiPostPrompt}
+                      onChange={(e) => setAiPostPrompt(e.target.value)}
+                      placeholder="Enter a topic or paste rough bullet notes (e.g. 'How hospitals can cut ventilator downtime with preventive calibration and spare-parts logs')..."
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1.5px solid #bae6fd',
+                        background: '#ffffff',
+                        color: '#0f172a',
+                        fontSize: '0.84rem',
+                        marginBottom: '10px',
+                      }}
+                    />
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      <select
+                        value={aiPostTone}
+                        onChange={(e) => setAiPostTone(e.target.value)}
+                        aria-label="Writing tone"
+                        style={{
+                          padding: '6px 10px',
+                          borderRadius: 'var(--radius-sm)',
+                          border: '1px solid #cbd5e1',
+                          background: '#ffffff',
+                          color: '#0f172a',
+                          fontSize: '0.8rem',
+                          fontWeight: 600,
+                        }}
+                      >
+                        <option value="first_person">Voice: Authentic First-Person (Marye)</option>
+                        <option value="industry">Voice: Clinical &amp; HTM Industry</option>
+                        <option value="academic">Voice: Academic &amp; Research</option>
+                      </select>
+
+                      <select
+                        value={aiPostLength}
+                        onChange={(e) => setAiPostLength(e.target.value)}
+                        aria-label="Article length"
+                        style={{
+                          padding: '6px 10px',
+                          borderRadius: 'var(--radius-sm)',
+                          border: '1px solid #cbd5e1',
+                          background: '#ffffff',
+                          color: '#0f172a',
+                          fontSize: '0.8rem',
+                          fontWeight: 600,
+                        }}
+                      >
+                        <option value="short">Length: Short (~350 words)</option>
+                        <option value="standard">Length: Standard (~600 words)</option>
+                        <option value="detailed">Length: Detailed (~950 words)</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={handleAiDraftPost}
+                        disabled={aiPostLoading}
+                        style={{ fontWeight: 700 }}
+                      >
+                        {aiPostLoading ? 'Writing...' : '✨ Draft Humanized Article'}
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={handleAiHumanizePost}
+                        disabled={aiPostLoading}
+                        style={{ fontWeight: 700, borderColor: '#7dd3fc', color: '#0369a1', background: '#e0f2fe' }}
+                      >
+                        {aiPostLoading ? 'Polishing...' : '🪄 Humanize & Format Draft'}
+                      </button>
+                    </div>
+
+                    {aiPostError && (
+                      <div
+                        role="alert"
+                        style={{
+                          marginTop: '10px',
+                          padding: '8px 12px',
+                          borderRadius: 'var(--radius-sm)',
+                          background: '#fef2f2',
+                          border: '1px solid #fca5a5',
+                          color: '#991b1b',
+                          fontSize: '0.78rem',
+                          fontWeight: 600,
+                        }}
+                      >
+                        ⚠ {aiPostError}
+                      </div>
+                    )}
+                  </div>
+
                   <div className="form-group">
                     <label>Lead Excerpt</label>
                     <textarea
@@ -2063,22 +2324,92 @@ export function AdminDashboard() {
                   </div>
 
                   <div className="form-group">
-                    <label>Full Content (Markdown Supported)</label>
-                    <textarea
-                      rows="8"
-                      required
-                      value={editingPost.content}
-                      onChange={(e) => setEditingPost({ ...editingPost, content: e.target.value })}
-                      placeholder="### Overview&#10;&#10;Write comprehensive article text here..."
+                    <label>Tags (comma-separated)</label>
+                    <input
+                      type="text"
+                      value={Array.isArray(editingPost.tags) ? editingPost.tags.join(', ') : (editingPost.tags || '')}
+                      onChange={(e) =>
+                        setEditingPost({
+                          ...editingPost,
+                          tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean),
+                        })
+                      }
+                      placeholder="e.g. Clinical Engineering, Equipment Uptime, IEC 60601"
                     />
                   </div>
 
-                  <div className="flex justify-end gap-3 pt-2">
-                    <button type="button" className="btn btn-secondary" onClick={() => setEditingPost(null)}>
+                  <div className="form-group">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <label style={{ margin: 0 }}>Full Content (Markdown Supported)</label>
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        <button
+                          type="button"
+                          className={`category-pill ${!showPostPreview ? 'active' : ''}`}
+                          onClick={() => setShowPostPreview(false)}
+                          style={{ padding: '4px 12px', fontSize: '0.75rem' }}
+                        >
+                          Edit Markdown
+                        </button>
+                        <button
+                          type="button"
+                          className={`category-pill ${showPostPreview ? 'active' : ''}`}
+                          onClick={() => setShowPostPreview(true)}
+                          style={{ padding: '4px 12px', fontSize: '0.75rem' }}
+                        >
+                          👁 Live Preview
+                        </button>
+                      </div>
+                    </div>
+
+                    {showPostPreview ? (
+                      <div
+                        style={{
+                          minHeight: '220px',
+                          padding: '18px 20px',
+                          borderRadius: 'var(--radius-sm)',
+                          border: '1.5px solid #bae6fd',
+                          background: '#f8fafc',
+                        }}
+                      >
+                        {editingPost.content?.trim() ? (
+                          renderRichMarkdown(editingPost.content)
+                        ) : (
+                          <p style={{ color: '#64748b', margin: 0 }}>Nothing to preview yet. Draft or write content first.</p>
+                        )}
+                      </div>
+                    ) : (
+                      <textarea
+                        rows="10"
+                        required
+                        value={editingPost.content}
+                        onChange={(e) => setEditingPost({ ...editingPost, content: e.target.value })}
+                        placeholder="### Overview&#10;&#10;Write comprehensive article text here..."
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap justify-end gap-3 pt-2">
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => {
+                        setEditingPost(null);
+                        setShowPostPreview(false);
+                        setAiPostError('');
+                      }}
+                    >
                       Cancel
                     </button>
-                    <button type="submit" className="btn btn-primary">
-                      Save &amp; Update Article
+                    <button type="submit" className="btn btn-secondary" style={{ fontWeight: 700 }}>
+                      Save as {editingPost.status === 'published' ? 'Published' : editingPost.status === 'review' ? 'Review' : 'Draft'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={handlePublishPostNow}
+                      style={{ fontWeight: 700 }}
+                    >
+                      🚀 Save &amp; Publish Live
                     </button>
                   </div>
                 </form>
@@ -2834,10 +3165,69 @@ export function AdminDashboard() {
                     />
                   </div>
 
+                  {/* AI Media Copy Assistant */}
+                  <div
+                    style={{
+                      background: 'linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%)',
+                      border: '1.5px solid #7dd3fc',
+                      borderLeft: '4px solid #0284c7',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '14px 16px',
+                    }}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <strong style={{ color: '#0369a1', fontSize: '0.88rem' }}>
+                        ✨ AI Media Copy Assistant
+                      </strong>
+                      <span className="review-type-badge">Gemini Powered</span>
+                    </div>
+                    <input
+                      type="text"
+                      value={aiMediaPrompt}
+                      onChange={(e) => setAiMediaPrompt(e.target.value)}
+                      placeholder="Briefly describe the recording/demo (e.g. 'Walkthrough of ICU patient monitor safety checks')..."
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1.5px solid #bae6fd',
+                        background: '#ffffff',
+                        color: '#0f172a',
+                        fontSize: '0.82rem',
+                        marginBottom: '10px',
+                      }}
+                    />
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={() => handleAiDraftMedia('draft')}
+                        disabled={aiMediaLoading}
+                        style={{ fontWeight: 700 }}
+                      >
+                        {aiMediaLoading ? 'Writing...' : '✨ Generate Title & Description'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => handleAiDraftMedia('humanize')}
+                        disabled={aiMediaLoading}
+                        style={{ fontWeight: 700, borderColor: '#7dd3fc', color: '#0369a1', background: '#e0f2fe' }}
+                      >
+                        🪄 Humanize Description
+                      </button>
+                    </div>
+                    {aiMediaError && (
+                      <div style={{ marginTop: '8px', color: '#991b1b', fontSize: '0.78rem', fontWeight: 600 }}>
+                        ⚠ {aiMediaError}
+                      </div>
+                    )}
+                  </div>
+
                   <div className="form-group">
                     <label>Description &amp; Academic Context</label>
                     <textarea
-                      rows="2"
+                      rows="3"
                       value={editingMedia.description}
                       onChange={(e) => setEditingMedia({ ...editingMedia, description: e.target.value })}
                     />

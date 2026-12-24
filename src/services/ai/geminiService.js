@@ -198,3 +198,246 @@ ${context.staticFallbackText ? `- Verified Core Grounding Data: ${context.static
   return null;
 };
 
+// ------------------------------------------------------------------------------
+// HUMANIZED CONTENT & MEDIA WRITING ASSISTANT (Admin Dashboard)
+// ------------------------------------------------------------------------------
+
+const WRITING_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.5-flash',
+  'gemini-3.6-flash',
+  'gemini-3.1-flash-lite',
+];
+
+const ANTI_CLICHE_RULES = `
+STRICT HUMANIZED WRITING RULES:
+- Write like a real, experienced biomedical engineer — clear, direct, thoughtful, grounded in practical hospital/lab work.
+- Vary sentence length naturally (mix crisp short sentences with medium explanatory ones).
+- NEVER use cliché AI buzzwords or filler: delve, tapestry, landscape, game-changer, revolutionize, cutting-edge, leverage, paradigm, underscore, intricate, stark reality, transformative potential, seamless integration, realm, embark, foster, beacon, testament, vibrant, crucial role, in today's fast-paced world, let's explore, it is worth noting, ultimately.
+- Use plain Unicode symbols (≥, ≤, ±, μ, ×, °, Ω) — NEVER LaTeX math or dollar-sign expressions ($...$, \\ge, \\le, \\mu).
+- Use clean Markdown inside the article body: ### for section headings, short readable paragraphs, bullet lists with "- ", and **bold** only for genuinely important terms.
+- Be honest and specific: do NOT invent fake clinical trials, fake statistics, fake quotes, or unverified publications.
+- Refer to Marye Agegn using male pronouns (he/him/his) when third person is used. Base/address is Addis Ababa, Ethiopia; academic institutions are University of Gondar (B.Sc.) and Anna University, Chennai (M.E. research).`;
+
+function slugifyTitle(title = '') {
+  const base = String(title)
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 68);
+  return base || `article-${Date.now()}`;
+}
+
+function estimateReadingTime(content = '') {
+  const words = String(content || '').trim().split(/\s+/).filter(Boolean).length;
+  const mins = Math.max(2, Math.round(words / 200));
+  return `${mins} min read`;
+}
+
+function extractJsonObject(raw = '') {
+  if (!raw || typeof raw !== 'string') return null;
+  let cleaned = raw.trim();
+  // Strip markdown code fences if present
+  cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start !== -1 && end > start) {
+      try {
+        return JSON.parse(cleaned.slice(start, end + 1));
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
+async function runGeminiWritingPrompt(systemInstruction, userPrompt, timeoutMs = 18000) {
+  const instance = getGeminiInstance();
+  if (!instance) {
+    throw new Error('Gemini API key is missing. Add your key in Platform Settings → AI Concierge Configuration.');
+  }
+
+  let lastErr = null;
+  for (const modelName of WRITING_MODELS) {
+    try {
+      const model = instance.getGenerativeModel({
+        model: modelName,
+        systemInstruction,
+      });
+      const call = model.generateContent(userPrompt);
+      const timer = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error(`Timeout on ${modelName}`)), timeoutMs)
+      );
+      const result = await Promise.race([call, timer]);
+      const text = result?.response?.text();
+      if (text && text.trim()) {
+        return text.trim();
+      }
+    } catch (err) {
+      lastErr = err;
+      console.warn(`Writing assistant (${modelName}) failed, trying next:`, err?.message || err);
+    }
+  }
+  throw new Error(lastErr?.message || 'All Gemini models are temporarily unavailable. Please try again shortly.');
+}
+
+function getToneGuidance(tone = 'first_person') {
+  if (tone === 'academic') {
+    return 'Tone: Clear, disciplined scholarly tone appropriate for engineering researchers and graduate peers — concise and factual, still sounding human rather than stiff.';
+  }
+  if (tone === 'industry') {
+    return 'Tone: Practical hospital & healthcare technology management voice for clinical directors, biomedical teams, and procurement leads — focused on uptime, safety, and real workflows.';
+  }
+  return 'Tone: Authentic first-person ("I") voice of Marye Agegn — warm, reflective, direct, grounded in over 3 years of hospital clinical engineering in Ethiopia and current M.E. research at Anna University.';
+}
+
+function getLengthGuidance(length = 'standard') {
+  if (length === 'short') return 'Target length: 300–450 words (2–3 concise sections).';
+  if (length === 'detailed') return 'Target length: 850–1,150 words (4–5 thorough sections with practical takeaways).';
+  return 'Target length: 500–700 words (3–4 well-structured sections).';
+}
+
+export const generateHumanizedArticle = async ({
+  topic = '',
+  notes = '',
+  category = 'Clinical Engineering',
+  tone = 'first_person',
+  length = 'standard',
+} = {}) => {
+  const cleanTopic = String(topic || '').trim();
+  const cleanNotes = String(notes || '').trim();
+  if (!cleanTopic && !cleanNotes) {
+    throw new Error('Enter a topic or brief notes before drafting an article.');
+  }
+
+  const systemInstruction = `You are Marye Agegn's editorial writing partner for his biomedical engineering website.\n${ANTI_CLICHE_RULES}\n${getToneGuidance(tone)}\n${getLengthGuidance(length)}\n\nOutput ONLY a single valid JSON object (no markdown fences, no commentary) with exact keys:\n{\n  "title": "Natural, sharp headline",\n  "excerpt": "1-2 sentence human summary for the article card (max 220 chars)",\n  "content": "Full Markdown article body using ### headings, short paragraphs, and bullet lists where helpful",\n  "tags": ["3 to 5 concise tags"],\n  "reading_time": "e.g. 4 min read"\n}`;
+
+  const prompt = `Category: ${category}\nTopic / Headline Idea: ${cleanTopic || 'Draft from notes below'}\n${cleanNotes ? `Author Notes & Key Points:\n${cleanNotes}` : ''}\n\nWrite a cohesive, genuinely human-sounding article that is ready to publish.`;
+
+  const raw = await runGeminiWritingPrompt(systemInstruction, prompt);
+  const parsed = extractJsonObject(raw);
+
+  if (parsed && parsed.content) {
+    const finalTitle = cleanLatexAndFormatting(String(parsed.title || cleanTopic || 'Untitled Article').trim());
+    const finalContent = cleanLatexAndFormatting(String(parsed.content).trim());
+    const finalExcerpt = cleanLatexAndFormatting(String(parsed.excerpt || finalContent.split(/\n+/)[0]).replace(/^#+\s*/, '').slice(0, 240).trim());
+    const finalTags = Array.isArray(parsed.tags)
+      ? parsed.tags.map((t) => String(t).replace(/^#/, '').trim()).filter(Boolean).slice(0, 6)
+      : [category];
+
+    return {
+      title: finalTitle,
+      slug: slugifyTitle(finalTitle),
+      excerpt: finalExcerpt,
+      content: finalContent,
+      tags: finalTags,
+      reading_time: String(parsed.reading_time || estimateReadingTime(finalContent)).trim(),
+    };
+  }
+
+  // Graceful fallback if Gemini returned plain Markdown instead of JSON
+  const cleanedRaw = cleanLatexAndFormatting(raw);
+  const fallbackTitle = cleanTopic || 'New Biomedical Engineering Note';
+  return {
+    title: fallbackTitle,
+    slug: slugifyTitle(fallbackTitle),
+    excerpt: cleanedRaw.replace(/[#*`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 200),
+    content: cleanedRaw,
+    tags: [category],
+    reading_time: estimateReadingTime(cleanedRaw),
+  };
+};
+
+export const humanizeAndFormatArticle = async ({
+  title = '',
+  excerpt = '',
+  content = '',
+  category = 'Clinical Engineering',
+  tone = 'first_person',
+} = {}) => {
+  const source = String(content || excerpt || title).trim();
+  if (!source) {
+    throw new Error('Add some draft text or rough notes in the article editor first.');
+  }
+
+  const systemInstruction = `You are a human editor revising a biomedical engineer's rough draft.\n${ANTI_CLICHE_RULES}\n${getToneGuidance(tone)}\n\nKeep the author's real facts, meaning, and technical points intact while making the prose flow naturally like a human wrote it. Clean up formatting using ### section headings, concise paragraphs, and clear bullet points.\n\nOutput ONLY a single valid JSON object (no markdown fences) with exact keys:\n{\n  "title": "Polished natural headline",\n  "excerpt": "Crisp 1-2 sentence summary (max 220 chars)",\n  "content": "Humanized, cleanly formatted Markdown body",\n  "tags": ["3 to 5 concise tags"],\n  "reading_time": "e.g. 4 min read"\n}`;
+
+  const prompt = `Category: ${category}\nCurrent Title: ${title || '(none)'}\nCurrent Excerpt: ${excerpt || '(none)'}\nDraft Text to Humanize & Format:\n${source}`;
+
+  const raw = await runGeminiWritingPrompt(systemInstruction, prompt);
+  const parsed = extractJsonObject(raw);
+
+  if (parsed && parsed.content) {
+    const finalTitle = cleanLatexAndFormatting(String(parsed.title || title || 'Revised Article').trim());
+    const finalContent = cleanLatexAndFormatting(String(parsed.content).trim());
+    const finalExcerpt = cleanLatexAndFormatting(String(parsed.excerpt || excerpt || finalContent.replace(/^#+\s*/gm, '').slice(0, 220)).trim());
+    const finalTags = Array.isArray(parsed.tags)
+      ? parsed.tags.map((t) => String(t).replace(/^#/, '').trim()).filter(Boolean).slice(0, 6)
+      : [category];
+
+    return {
+      title: finalTitle,
+      excerpt: finalExcerpt,
+      content: finalContent,
+      tags: finalTags,
+      reading_time: String(parsed.reading_time || estimateReadingTime(finalContent)).trim(),
+    };
+  }
+
+  const cleanedRaw = cleanLatexAndFormatting(raw);
+  return {
+    title: title || 'Revised Article',
+    excerpt: excerpt || cleanedRaw.replace(/[#*`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 200),
+    content: cleanedRaw,
+    tags: [category],
+    reading_time: estimateReadingTime(cleanedRaw),
+  };
+};
+
+export const generateHumanizedMediaCopy = async ({
+  topic = '',
+  notes = '',
+  mediaType = 'video',
+  category = 'Presentation',
+  existingTitle = '',
+  existingDescription = '',
+  mode = 'draft',
+} = {}) => {
+  const input = mode === 'humanize'
+    ? (existingDescription || notes || topic)
+    : (topic || notes || existingTitle || existingDescription);
+
+  if (!String(input || '').trim()) {
+    throw new Error('Enter a topic, notes, or description first.');
+  }
+
+  const systemInstruction = `You write concise, natural titles and descriptions for recorded biomedical engineering ${mediaType} items.\n${ANTI_CLICHE_RULES}\nKeep the description to 2–3 crisp, human sentences explaining what viewers will learn and why it matters in practice.\n\nOutput ONLY a single valid JSON object (no markdown fences) with exact keys:\n{\n  "title": "Clear, specific title",\n  "category": "One short label such as Presentation, Demo, Seminar, Talk, or Tutorial",\n  "description": "Concise 2-3 sentence humanized description"\n}`;
+
+  const prompt = mode === 'humanize'
+    ? `Rewrite and humanize this media entry.\nCurrent Title: ${existingTitle || '(none)'}\nCategory: ${category}\nCurrent Description:\n${existingDescription || notes || topic}`
+    : `Write a crisp title and description for this ${mediaType} item.\nTopic / Idea: ${topic || existingTitle}\nCategory Hint: ${category}\nNotes:\n${notes || '(none)'}`;
+
+  const raw = await runGeminiWritingPrompt(systemInstruction, prompt, 15000);
+  const parsed = extractJsonObject(raw);
+
+  if (parsed && (parsed.title || parsed.description)) {
+    return {
+      title: cleanLatexAndFormatting(String(parsed.title || existingTitle || topic).trim()),
+      category: String(parsed.category || category || 'Presentation').trim(),
+      description: cleanLatexAndFormatting(String(parsed.description || existingDescription).trim()),
+    };
+  }
+
+  return {
+    title: existingTitle || topic || 'Media Presentation',
+    category: category || 'Presentation',
+    description: cleanLatexAndFormatting(raw),
+  };
+};
+
