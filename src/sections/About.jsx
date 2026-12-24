@@ -5,21 +5,31 @@ export function About({ about }) {
 
   const {
     title = 'About',
-    subtitle = 'Evolution of Professional Identity',
+    subtitle = 'Clinical Engineering Practice & Graduate Biomedical Research',
     leadParagraph,
-    sections = [],
-    corePhilosophy,
-    cvAccess,
+    highlights = [],
+    dualTrack = [],
   } = about;
+
+  const handleScrollToDocuments = (e) => {
+    e.preventDefault();
+    const target = document.getElementById('documents');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+      if (window.history.pushState) {
+        window.history.pushState(null, '', '#documents');
+      }
+      target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    }
+  };
 
   return (
     <section id="about" className="section-wrapper" aria-labelledby="about-title">
       <div className="container">
-        {/* ==================================================================
-            1. SECTION HEADER
-            ================================================================== */}
+        {/* Section Header */}
         <header className="section-header">
-          <span className="section-status-badge">Professional Trajectory</span>
+          <span className="section-status-badge">Background &amp; Profile</span>
           <h2 id="about-title" className="section-title">{title}</h2>
           {subtitle && (
             <p style={{ color: 'var(--color-accent-light)', fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)', margin: 0 }}>
@@ -28,37 +38,7 @@ export function About({ about }) {
           )}
         </header>
 
-        {/* ==================================================================
-            1b. EXECUTIVE IDENTITY & BRAND BANNER
-            ================================================================== */}
-        <div
-          className="about-brand-banner-card card mb-8 overflow-hidden"
-          style={{
-            background: '#ffffff',
-            borderRadius: 'var(--radius-lg)',
-            border: '1px solid var(--color-border)',
-            boxShadow: 'var(--shadow-sm)',
-            maxHeight: '260px',
-            position: 'relative',
-          }}
-        >
-          <img
-            src="./assets/images/marye-agegn-brand-banner.jpg"
-            alt="Marye Agegn Gebrie — Innovator & Professional"
-            style={{
-              width: '100%',
-              height: '240px',
-              objectFit: 'cover',
-              objectPosition: 'center',
-              display: 'block',
-            }}
-            loading="lazy"
-          />
-        </div>
-
-        {/* ==================================================================
-            2. LEAD EDITORIAL NARRATIVE
-            ================================================================== */}
+        {/* Executive Summary */}
         {leadParagraph && (
           <div className="content-reading-width">
             <p className="about-narrative-lead">
@@ -67,25 +47,43 @@ export function About({ about }) {
           </div>
         )}
 
-        {/* ==================================================================
-            3. CORE ENGINEERING PHILOSOPHY
-            ================================================================== */}
-        {corePhilosophy && (
-          <aside className="about-quote-block" aria-label="Core Engineering Philosophy">
-            <p className="about-quote-text">
-              {corePhilosophy.statement}
-            </p>
-            <div className="about-quote-author">
-              &mdash; {corePhilosophy.author} &bull; Clinical Engineer &amp; Graduate Researcher
-            </div>
-          </aside>
+        {/* Verified Highlights Strip */}
+        {highlights.length > 0 && (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gap: 'var(--space-3)',
+              marginTop: 'var(--space-6)',
+              marginBottom: 'var(--space-8)',
+            }}
+            aria-label="Key verified milestones"
+          >
+            {highlights.map((item, idx) => (
+              <div
+                key={idx}
+                className="card-base"
+                style={{
+                  padding: 'var(--space-4) var(--space-5)',
+                  background: 'var(--color-surface)',
+                  border: '1px solid var(--color-border)',
+                  borderRadius: 'var(--radius-md)',
+                }}
+              >
+                <div style={{ fontSize: 'var(--font-size-lg)', fontWeight: 'var(--font-weight-bold)', color: 'var(--color-accent-light)', lineHeight: 1.2 }}>
+                  {item.value}
+                </div>
+                <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: '4px' }}>
+                  {item.label}
+                </div>
+              </div>
+            ))}
+          </div>
         )}
 
-        {/* ==================================================================
-            3b. CLINICAL ENGINEERING PRACTICE IN ACTION
-            ================================================================== */}
+        {/* Clinical Grounding Card */}
         <div
-          className="about-clinical-spotlight card p-6 my-8"
+          className="about-clinical-spotlight card p-6 mb-8"
           style={{
             background: '#ffffff',
             borderRadius: 'var(--radius-lg)',
@@ -103,93 +101,72 @@ export function About({ about }) {
               />
             </div>
             <div className="about-clinical-text-col">
-              <span className="section-status-badge">Frontline Practice</span>
+              <span className="section-status-badge">Field Perspective</span>
               <h3 className="text-xl font-bold mt-2" style={{ color: 'var(--color-text)' }}>
-                Clinical Grounding &amp; Hospital Operations
+                Grounded in Hospital Clinical Operations
               </h3>
               <p className="text-muted text-sm mt-2" style={{ lineHeight: '1.7' }}>
-                With over three years managing hospital diagnostic systems, intensive care equipment, and medical technology lifecycles across healthcare facilities in Ethiopia, Marye's engineering perspective is anchored in frontline healthcare delivery. This hands-on operational foundation directly informs his work in building scalable medical devices, digital health platforms, biosignal processing, and applied AI in healthcare.
+                Direct experience with diagnostic systems, critical-care equipment maintenance, procurement evaluation, and staff safety training across public and private healthcare facilities in Ethiopia shapes every engineering and research decision I make—prioritizing reliability, maintainability, and clear clinical value.
               </p>
-              <div className="flex flex-wrap gap-2 mt-4 text-xs">
-                <span className="badge" style={{ background: 'var(--color-surface-subtle)', border: '1px solid var(--color-border)' }}>
-                  🏥 Hospital Equipment Uptime &amp; Safety
-                </span>
-                <span className="badge" style={{ background: 'var(--color-surface-subtle)', border: '1px solid var(--color-border)' }}>
-                  ⚡ Medical Device Maintenance &amp; Calibration
-                </span>
-                <span className="badge" style={{ background: 'var(--color-surface-subtle)', border: '1px solid var(--color-border)' }}>
-                  🩺 Translational Clinical Engineering
-                </span>
+              <div style={{ marginTop: 'var(--space-5)' }}>
+                <a
+                  href="#documents"
+                  onClick={handleScrollToDocuments}
+                  className="btn btn-secondary"
+                  style={{ fontSize: 'var(--font-size-sm)' }}
+                >
+                  View Official CV &amp; Documents →
+                </a>
               </div>
             </div>
           </div>
         </div>
 
-        {/* ==================================================================
-            4. THE FOUR PROGRESSION CHAPTERS
-            ================================================================== */}
-        <div className="about-chapters-grid" role="feed" aria-label="Professional evolution chapters">
-          {sections.map((chapter, idx) => (
-            <article
-              key={chapter.id || idx}
-              className="about-chapter-card"
-              aria-labelledby={`chapter-title-${idx}`}
-            >
-              <div className="about-chapter-meta">
-                <span className="about-chapter-number">
-                  Chapter 0{idx + 1}
-                </span>
-                <span className="about-chapter-period">
-                  {chapter.period}
-                </span>
-              </div>
-
-              <h3 id={`chapter-title-${idx}`} className="about-chapter-title">
-                {chapter.title}
-              </h3>
-
-              <div className="about-chapter-institution">
-                {chapter.institution}
-              </div>
-
-              <p className="about-chapter-narrative">
-                {chapter.narrative}
-              </p>
-            </article>
-          ))}
-        </div>
-
-        {/* ==================================================================
-            5. FORMAL CURRICULUM VITAE ACCESS
-            ================================================================== */}
-        {cvAccess && (
-          <div className="cv-access-card" aria-labelledby="cv-access-title">
-            <div style={{ maxWidth: '650px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-1)' }}>
-                <h4 id="cv-access-title" style={{ fontSize: 'var(--font-size-base)', fontWeight: 'var(--font-weight-bold)', color: 'var(--color-text-primary)', margin: 0 }}>
-                  Academic &amp; Clinical Curriculum Vitae
-                </h4>
-                <span className="status-pill status-pill-progress" style={{ fontSize: '0.7rem' }}>
-                  {cvAccess.status}
-                </span>
-              </div>
-              <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', lineHeight: '1.6', margin: 0 }}>
-                {cvAccess.note}
-              </p>
-            </div>
-
-            <div>
-              <a
-                href={cvAccess.fileUrl || './assets/documents/Marye_Agegn_Academic_CV.pdf'}
-                download="Marye_Agegn_Academic_CV.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary"
-                style={{ whiteSpace: 'nowrap', fontSize: 'var(--font-size-sm)' }}
+        {/* Dual-Track Focus: Industry & Academic */}
+        {dualTrack.length > 0 && (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gap: 'var(--space-6)',
+            }}
+            aria-label="Combined industry and academic focus"
+          >
+            {dualTrack.map((track) => (
+              <article
+                key={track.id}
+                className="card-base"
+                style={{
+                  padding: 'var(--space-6)',
+                  background: 'var(--color-surface)',
+                  border: '1px solid var(--color-border)',
+                  borderRadius: 'var(--radius-md)',
+                }}
               >
-                {cvAccess.actionLabel || 'Download Verified Academic CV (PDF)'} ↓
-              </a>
-            </div>
+                <span className="badge-tag" style={{ color: 'var(--color-accent-light)', marginBottom: 'var(--space-3)', display: 'inline-block' }}>
+                  {track.badge}
+                </span>
+                <h3 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 'var(--font-weight-bold)', color: 'var(--color-text-primary)', margin: '0 0 var(--space-3)' }}>
+                  {track.title}
+                </h3>
+                <ul
+                  style={{
+                    margin: 0,
+                    paddingLeft: '1.2rem',
+                    color: 'var(--color-text-secondary)',
+                    fontSize: 'var(--font-size-sm)',
+                    lineHeight: '1.7',
+                    listStyleType: 'disc',
+                  }}
+                >
+                  {track.points.map((pt, i) => (
+                    <li key={i} style={{ marginBottom: 'var(--space-2)' }}>
+                      {pt}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
           </div>
         )}
       </div>

@@ -32,9 +32,9 @@ export class ServiceRouter {
       lower.includes('quotation') ||
       lower.includes('infusion pump')
     ) {
-      this.addRecommendation(recommendations, 'technical-specification', 0.95, 'Structuring clinical workflow requirements into precise engineering specifications and IEC safety standards.');
-      this.addRecommendation(recommendations, 'procurement-and-purchasing', 0.92, 'Evaluating total cost of ownership, vendor compliance, spare-parts viability, and technical comparisons.');
-      this.addRecommendation(recommendations, 'commissioning-and-acceptance-testing', 0.85, 'Pre-clinical electrical safety verification, calibration baseline, and acceptance sign-off upon delivery.');
+      this.addRecommendation(recommendations, 'technical-specification', 0.95, 'Structuring clinical workflow requirements into precise engineering specifications, vendor benchmarking, and total cost of ownership evaluation.');
+      this.addRecommendation(recommendations, 'commissioning-and-acceptance-testing', 0.88, 'Pre-clinical electrical safety verification, calibration baseline, and acceptance sign-off upon delivery.');
+      this.addRecommendation(recommendations, 'technical-medical-technology-consultation', 0.82, 'Lifecycle asset management, preventive maintenance planning, and hospital readiness review.');
     }
 
     // Rule 2: Technical Specifications & Planning
@@ -56,9 +56,9 @@ export class ServiceRouter {
       lower.includes('icu') ||
       lower.includes('equip')
     ) {
-      this.addRecommendation(recommendations, 'technical-specification', 0.95, 'Formulating structured equipment schedules, electrical safety frameworks, and installation parameters.');
-      this.addRecommendation(recommendations, 'procurement-and-purchasing', 0.90, 'Vendor evaluation and technical appraisal for capital medical equipment packages.');
-      this.addRecommendation(recommendations, 'technical-medical-technology-consultation', 0.88, 'Comprehensive hospital equipment inventory planning and facility readiness assessments.');
+      this.addRecommendation(recommendations, 'technical-specification', 0.95, 'Formulating structured equipment schedules, vendor evaluation criteria, and installation parameters.');
+      this.addRecommendation(recommendations, 'technical-medical-technology-consultation', 0.90, 'Comprehensive hospital equipment inventory planning, maintenance strategy, and facility readiness assessments.');
+      this.addRecommendation(recommendations, 'commissioning-and-acceptance-testing', 0.84, 'Site readiness verification, electrical safety checks, and clinical acceptance testing.');
     }
 
     // Rule 4: Device Development, Prototyping, or Hardware Engineering
@@ -104,7 +104,7 @@ export class ServiceRouter {
       lower.includes('software') ||
       lower.includes('uptime tracking')
     ) {
-      this.addRecommendation(recommendations, 'healthcare-system-digitalization', 0.95, 'Developing digital workflows for equipment uptime logging, asset tracking, and ambulatory patient telemetry.');
+      this.addRecommendation(recommendations, 'research-and-development', 0.95, 'Developing digital workflows for equipment uptime logging, asset tracking, and ambulatory telemetry.');
       this.addRecommendation(recommendations, 'technical-medical-technology-consultation', 0.82, 'Hospital-wide healthcare technology management and digital infrastructure optimization.');
     }
 

@@ -338,7 +338,7 @@ a:hover {
   height: auto;
   max-height: 450px;
   object-fit: cover;
-  object-position: top center;
+  object-position: 50% 62%;
   display: block;
 }
 
@@ -2042,6 +2042,7 @@ textarea::placeholder {
   display: flex;
   flex-direction: column;
   gap: 1px;
+  white-space: nowrap;
 }
 
 .brand-link:hover {
@@ -2083,6 +2084,7 @@ textarea::placeholder {
   text-decoration: none;
   border-radius: var(--radius-sm);
   transition: var(--transition-color);
+  white-space: nowrap;
 }
 
 .nav-item-link:hover {
@@ -2331,7 +2333,7 @@ textarea::placeholder {
   border-top: 1px solid var(--color-border);
   background-color: var(--color-bg-subtle);
   padding-top: var(--space-12);
-  padding-bottom: var(--space-12);
+  padding-bottom: 5.5rem;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }

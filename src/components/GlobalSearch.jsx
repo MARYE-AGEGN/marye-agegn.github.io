@@ -42,16 +42,38 @@ export function GlobalSearch({ isOpen, onClose }) {
       });
 
       // 3. Research
-      const resData = siteData.research?.graduateResearchFocus || siteData.research?.currentMasterResearch;
+      const resData = siteData.research?.currentResearch;
       if (resData) {
         index.push({
           type: 'Research',
           title: resData.title,
-          snippet: resData.conceptualFocus || '',
+          snippet: resData.highLevelSummary || '',
           url: '#research',
           category: 'Graduate Research',
         });
       }
+
+      // 3.5 Services
+      (siteData.services || []).forEach((svc) => {
+        index.push({
+          type: 'Service',
+          title: svc.title,
+          snippet: svc.brief || '',
+          url: '#services',
+          category: svc.category,
+        });
+      });
+
+      // 3.6 Education
+      (siteData.education || []).forEach((edu) => {
+        index.push({
+          type: 'Education',
+          title: `${edu.degree} in ${edu.field} — ${edu.institution}`,
+          snippet: edu.thesis?.title || edu.researchConnection || '',
+          url: '#education',
+          category: 'Academic Background',
+        });
+      });
 
       // 4. Documents & CV
       docs.forEach((d) => {

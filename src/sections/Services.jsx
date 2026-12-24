@@ -49,7 +49,7 @@ export function Services({ onSelectService }) {
         {/* Framing narrative */}
         <div style={{ maxWidth: '840px', marginBottom: 'var(--space-8)' }}>
           <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-base)', lineHeight: '1.75', margin: 0 }}>
-            Drawing upon frontline clinical engineering practice, medical device technical operations, and graduate computational engineering, I provide independent technical support, engineering consultation, and collaborative development across the following core healthcare technology domains:
+            Independent technical consultation and engineering collaboration across healthcare technology management, medical device development, and applied biomedical research.
           </p>
         </div>
 
@@ -247,7 +247,7 @@ export function Services({ onSelectService }) {
           aria-label="Professional Service Scope Disclaimer"
         >
           <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', margin: 0, lineHeight: 1.6 }}>
-            <strong>Advisory Scope Notice:</strong> Services are offered as technical engineering consultation, clinical specification drafting, equipment evaluation, and applied biomedical research collaboration. Services do not constitute legal regulatory representation, commercial warranty issuance, or formal statutory inspection authority.
+            <strong>Scope Note:</strong> Services cover independent engineering consultation, specification review, and R&amp;D collaboration rather than legal regulatory representation or statutory inspection authority.
           </p>
         </aside>
       </div>

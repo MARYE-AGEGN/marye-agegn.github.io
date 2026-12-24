@@ -29,13 +29,9 @@ export function Vision({ onOpenBhnApplication }) {
           <p className="section-subtitle">{vision.subtitle}</p>
         </div>
 
-        {/* Lead Statement & Trajectory Formula */}
+        {/* Lead Statement */}
         <div className="vision-lead-box card text-center p-8 mb-10" style={{ background: '#ffffff', borderRadius: 'var(--radius-lg)' }}>
           <p className="vision-lead-text">{vision.leadStatement}</p>
-          <div className="trajectory-equation-pill mt-6">
-            <span className="equation-label">Strategic Trajectory:</span>
-            <span className="equation-formula">{vision.trajectoryFormula}</span>
-          </div>
         </div>
 
         {/* Developing Initiative: Biomedical Horizon Network (BHN) */}
@@ -46,7 +42,7 @@ export function Vision({ onOpenBhnApplication }) {
                 <div className="bhn-logo-wrapper">
                   <img
                     src="./assets/images/bhn-logo.jpg"
-                    alt="Biomedical Horizon Network (BHN) — Enabling Impossible"
+                    alt="Biomedical Horizon Network (BHN)"
                     className="bhn-logo-img"
                     loading="lazy"
                   />
@@ -57,7 +53,6 @@ export function Vision({ onOpenBhnApplication }) {
                     <span className="bhn-status-text">{vision.bhnInitiative.status}</span>
                   </div>
                   <h3 className="bhn-title mt-2">{vision.bhnInitiative.name}</h3>
-                  <div className="bhn-motto-tagline">“Enabling Impossible”</div>
                   <p className="bhn-summary mt-2">{vision.bhnInitiative.summary}</p>
                 </div>
               </div>

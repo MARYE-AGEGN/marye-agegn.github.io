@@ -19,9 +19,10 @@ export function Documents() {
     loadDocs();
   }, []);
 
-  const categories = ['All', 'CV', 'Report', 'Presentation', 'Certificate'];
+  const supportingDocs = documents.filter((doc) => doc.id !== currentCv?.id && doc.category !== 'CV');
+  const categories = ['All', 'Report', 'Presentation', 'Certificate'];
 
-  const filteredDocs = documents.filter((doc) => {
+  const filteredDocs = supportingDocs.filter((doc) => {
     if (selectedCategory === 'All') return true;
     return doc.category === selectedCategory;
   });
@@ -108,74 +109,81 @@ export function Documents() {
           </div>
         )}
 
-        {/* Category Filters for general document library */}
-        <div className="documents-filter-bar mt-8">
-          <div className="category-pill-group" role="tablist">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`category-pill ${selectedCategory === cat ? 'active' : ''}`}
-                onClick={() => setSelectedCategory(cat)}
-                role="tab"
-                aria-selected={selectedCategory === cat}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Document Grid */}
-        {loading ? (
-          <div className="loading-state text-center py-8">
-            <div className="spinner"></div>
-            <p>Loading document records...</p>
-          </div>
-        ) : (
-          <div className="documents-grid mt-6">
-            {filteredDocs.map((doc) => (
-              <div key={doc.id} className="document-card card">
-                <div className="document-card-top">
-                  <span className="badge category-badge">{doc.category}</span>
-                  <span className="doc-version-tag">{doc.version}</span>
-                </div>
-                <h4 className="document-card-title">{doc.title}</h4>
-                <p className="document-card-desc">{doc.description}</p>
-
-                <div className="document-card-meta">
-                  <span>{doc.file_type}</span>
-                  <span>•</span>
-                  <span>{doc.file_size}</span>
-                  {doc.last_updated && (
-                    <>
-                      <span>•</span>
-                      <span>{doc.last_updated}</span>
-                    </>
-                  )}
-                </div>
-
-                <div className="document-card-actions">
-                  <a
-                    href={doc.file_url}
-                    download
-                    className="btn btn-secondary btn-sm"
-                    target="_blank"
-                    rel="noopener noreferrer"
+        {/* Supporting Documents Filter & Grid */}
+        {supportingDocs.length > 0 && (
+          <>
+            <div className="documents-filter-bar mt-8">
+              <div className="category-pill-group" role="tablist">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className={`category-pill ${selectedCategory === cat ? 'active' : ''}`}
+                    onClick={() => setSelectedCategory(cat)}
+                    role="tab"
+                    aria-selected={selectedCategory === cat}
                   >
-                    Download ({doc.file_type}) ↓
-                  </a>
-                </div>
+                    {cat}
+                  </button>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+
+            {loading ? (
+              <div className="loading-state text-center py-8">
+                <div className="spinner"></div>
+                <p>Loading document records...</p>
+              </div>
+            ) : filteredDocs.length === 0 ? (
+              <div className="card text-center p-6 mt-6">
+                <p className="text-muted" style={{ margin: 0 }}>No supporting documents in the selected category yet.</p>
+              </div>
+            ) : (
+              <div className="documents-grid mt-6">
+                {filteredDocs.map((doc) => (
+                  <div key={doc.id} className="document-card card">
+                    <div className="document-card-top">
+                      <span className="badge category-badge">{doc.category}</span>
+                      <span className="doc-version-tag">{doc.version}</span>
+                    </div>
+                    <h4 className="document-card-title">{doc.title}</h4>
+                    <p className="document-card-desc">{doc.description}</p>
+
+                    <div className="document-card-meta">
+                      <span>{doc.file_type}</span>
+                      <span>•</span>
+                      <span>{doc.file_size}</span>
+                      {doc.last_updated && (
+                        <>
+                          <span>•</span>
+                          <span>{doc.last_updated}</span>
+                        </>
+                      )}
+                    </div>
+
+                    <div className="document-card-actions">
+                      <a
+                        href={doc.file_url}
+                        download
+                        className="btn btn-secondary btn-sm"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Download ({doc.file_type}) ↓
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
         )}
 
         {/* Security / Privacy Guarantee Notice */}
         <div className="security-notice-callout card mt-8">
           <div className="notice-icon">🔒</div>
           <div className="notice-text">
-            <strong>Document Distribution Policy:</strong> All documents published here are verified, non-confidential public versions. Unpublished graduate research thesis chapters, proprietary hospital technical schematics, and private clinical trial protocols are strictly withheld to preserve academic originality and patient confidentiality.
+            <strong>Public Versions Only:</strong> Unpublished thesis work, proprietary hospital documents, and confidential clinical records are excluded.
           </div>
         </div>
       </div>

@@ -1,12 +1,10 @@
 /**
  * Central Content and Information Architecture
- * 
- * Source of Truth: Verified CV and academic information for Marye Agegn.
- * Separates professional content from UI components for maintainability.
- * 
- * Privacy constraints strictly applied:
+ *
+ * Source of Truth: Verified CV, clinical engineering practice, and academic records for Marye Agegn.
+ * Privacy constraints:
  * - No date of birth, home address, personal phone numbers, or private contact details.
- * - No invented claims, fake statistics, fake publications, or unverified achievements.
+ * - No fabricated statistics, publications, or unverified claims.
  */
 
 import { GONDAR_BSC_CURRICULUM_METADATA, GONDAR_BSC_COURSES } from './gondarBscCurriculum.js';
@@ -14,90 +12,54 @@ import { GONDAR_BSC_CURRICULUM_METADATA, GONDAR_BSC_COURSES } from './gondarBscC
 export const siteData = {
   personal: {
     name: 'Marye Agegn',
-    headline: 'Biomedical Engineer | Graduate Research in Gait Analysis & Lower-Back Inertial Sensing | Scalable Medical Devices & Digital Health',
-    currentRole: 'Biomedical Engineer (Graduate Researcher in Gait Analysis & Mobility Assessment)',
+    headline: 'Biomedical Engineer | Clinical Operations & HTM | Graduate Researcher in Gait Analysis & Biosignal Processing',
+    currentRole: 'Biomedical Engineer & M.E. Graduate Researcher',
     currentInstitution: 'Anna University, Chennai, India',
-    currentFocus: 'Graduate research in gait analysis and mobility assessment using lower-back inertial sensing, with an emphasis on single-task and dual-task walking and explainable machine learning',
+    currentFocus:
+      'Graduate research in gait analysis and mobility assessment using lower-back inertial sensing, focusing on single-task and dual-task walking and explainable machine learning',
     startDate: '18 July 2025',
-    status: 'Biomedical Engineer & Graduate Student',
+    status: 'Biomedical Engineer & M.E. Candidate',
     summary:
-      'Biomedical engineer and graduate student at Anna University, Chennai. Conducting graduate research in gait analysis and mobility assessment using lower-back inertial sensing, with an emphasis on single-task and dual-task walking and explainable machine learning. Grounded in building scalable healthcare medical devices, digital health solutions, biosignal processing, medical image processing, medical imaging systems, and healthcare technology management (HTM).',
+      'Biomedical engineer with 3+ years of hospital clinical engineering, zonal healthcare technology administration, and technical operations management in Ethiopia, currently pursuing an M.E. in Biomedical Engineering at Anna University, Chennai.',
   },
 
   home: {
     hero: {
-      statusBadge: 'Biomedical Engineer • Graduate Research in Gait Analysis & Mobility Assessment',
+      statusBadge: 'Biomedical Engineer • Clinical Operations & M.E. Researcher',
       name: 'Marye Agegn',
-      headline: 'Building Scalable Healthcare Medical Devices & Digital Health Solutions',
+      headline: 'Biomedical Engineering Across Clinical Operations, Device Design & Applied Research',
       positioning:
-        'Bridging hands-on clinical engineering, medical device hardware, and healthcare technology management with advanced biosignal processing, medical image processing, and gait analysis at Anna University.',
+        'Combining 3+ years of hands-on hospital equipment management and technical leadership in Ethiopia with graduate research in lower-back inertial sensing, gait analysis, and explainable machine learning at Anna University.',
       actions: [
-        { label: 'Explore Engineering & Research →', href: '#research', isPrimary: true },
-        { label: 'Healthcare Technology Management', href: '#experience', isPrimary: false },
+        { label: 'Industry & Experience →', href: '#experience', isPrimary: true },
+        { label: 'Academic Research', href: '#research', isPrimary: false },
         { label: 'Get in Touch', href: '#contact', isPrimary: false },
       ],
     },
     pillars: [
       {
         number: '01',
-        title: 'Building Scalable Medical Devices',
-        tagline: 'Hardware Innovation & Clinical Safety',
+        title: 'Clinical Engineering & HTM',
+        tagline: 'Hospital Operations & Lifecycle Governance',
         description:
-          'Designing robust, scalable, and cost-effective medical devices (such as non-invasive rTMS systems) engineered for clinical efficacy, IEC 60601 safety standards, and decentralized healthcare delivery.',
-        link: { label: 'Explore Medical Device Projects →', href: '#projects' },
+          'Over 3 years leading medical equipment specification, procurement evaluation, installation, calibration, IEC 60601 safety checks, and preventive maintenance across public and private healthcare facilities.',
+        link: { label: 'View Experience & Services →', href: '#experience' },
       },
       {
         number: '02',
-        title: 'Digital Health & Healthcare Technology Management',
-        tagline: 'Clinical Systems & Asset Governance',
+        title: 'Medical Device Design & Hardware',
+        tagline: 'Accessible Instrumentation & Safety',
         description:
-          'Over 3 years leading medical device procurement evaluations, hospital equipment maintenance, calibration, and digital health technology lifecycles across public and private healthcare facilities.',
-        link: { label: 'Explore HTM Leadership →', href: '#experience' },
+          'Designing practical, safety-critical medical hardware for resource-limited environments, including a Grade-A undergraduate capstone on low-cost repetitive Transcranial Magnetic Stimulation (rTMS).',
+        link: { label: 'View Engineering Projects →', href: '#projects' },
       },
       {
         number: '03',
-        title: 'AI in Healthcare & Advanced Technologies',
-        tagline: 'Biosignals, GenAI, Vision & Imaging',
+        title: 'Graduate Research & Biomedical AI',
+        tagline: 'Wearable Sensors, Gait & Explainable ML',
         description:
-          'Developing applied AI systems for healthcare—leveraging biosignal processing, generative AI for rehabilitation engineering, neuroimaging diagnostics, and computer vision for patient monitoring.',
-        link: { label: 'View Applied Research & Focus →', href: '#research' },
-      },
-    ],
-    spotlight: {
-      badge: 'Core Engineering & Innovation',
-      status: 'Active Engineering Direction',
-      title: 'Scalable Medical Devices, Biosignal Processing & Applied Healthcare AI',
-      summary:
-        'Advancing scalable healthcare technologies that bridge real-world medical hardware with intelligent digital health software—integrating biosignal processing, generative AI for adaptive rehabilitation, neuroimaging, and computer vision.',
-      focusAreas: 'Scalable Medical Devices • Digital Health • Biosignal Processing • Generative AI & Rehabilitation • Neuroimaging • Computer Vision',
-      disclaimer:
-        'Focused on real-world clinical feasibility, practical engineering execution, and translational digital health impact.',
-      link: { label: 'View Engineering & Research Focus →', href: '#research' },
-    },
-    trajectory: [
-      {
-        phase: 'Phase 1',
-        title: 'Foundations & Medical Device Innovation',
-        institution: 'University of Gondar, Ethiopia',
-        highlight: 'B.Sc. in Biomedical Engineering (3.78/4.00 GPA) & Grade-A rTMS Capstone Neuromodulation Thesis',
-      },
-      {
-        phase: 'Phase 2',
-        title: 'Clinical Operations & HTM Leadership',
-        institution: 'Ethiopian Healthcare Sector',
-        highlight: 'Technical Manager (Shine Business PLC), Biomedical Officer (Central Gondar), Biomedical Engineer (Amhara Health Bureau)',
-      },
-      {
-        phase: 'Phase 3',
-        title: 'Advanced Applied Engineering',
-        institution: 'Anna University, India',
-        highlight: 'Advancing biosignal processing, generative AI & rehabilitation engineering, neuroimaging, and computer vision',
-      },
-      {
-        phase: 'Phase 4',
-        title: 'Scalable Global Healthcare Impact',
-        institution: 'Biomedical Innovation & Digital Health',
-        highlight: 'Translating accessible medical devices, digital health platforms, and applied signal algorithms for clinical access',
+          'M.E. Biomedical Engineering candidate at Anna University investigating lower-back inertial sensing for single-task and dual-task walking analysis using interpretable machine learning.',
+        link: { label: 'View Research Focus →', href: '#research' },
       },
     ],
   },
@@ -105,328 +67,261 @@ export const siteData = {
   navigation: [
     { id: 'home', label: 'Home' },
     { id: 'about', label: 'About' },
+    { id: 'experience', label: 'Experience' },
     { id: 'services', label: 'Services' },
+    { id: 'skills', label: 'Skills' },
     { id: 'research', label: 'Research' },
     { id: 'projects', label: 'Projects' },
-    { id: 'experience', label: 'Experience' },
     { id: 'education', label: 'Education' },
     { id: 'publications', label: 'Publications' },
-    { id: 'blog', label: 'Blog & Notes' },
     { id: 'documents', label: 'Documents & CV' },
+    { id: 'blog', label: 'Blog & Notes' },
+    { id: 'webinars', label: 'Webinars & Talks' },
     { id: 'media', label: 'Media' },
-    { id: 'vision', label: 'Future Vision & BHN' },
-    { id: 'skills', label: 'Skills' },
+    { id: 'vision', label: 'Vision & BHN' },
     { id: 'contact', label: 'Contact' },
   ],
 
   services: [
     {
       id: 'technical-specification',
-      title: 'Technical Specification',
-      category: 'Biomedical Engineering & HTM',
-      brief: 'Development and review of technical specifications for biomedical and medical technology systems, equipment and procurement requirements.',
+      title: 'Technical Specification & Procurement Advisory',
+      category: 'Healthcare Technology Management',
+      brief:
+        'Technical specifications, vendor tender benchmarking, total-cost-of-ownership evaluation, replacement planning, and structured decommissioning guidance for healthcare facilities.',
       scope: [
-        'Translating clinical workflows into precise engineering parameters',
-        'Formulating IEC 60601 safety and performance criteria',
-        'Vendor specification comparative benchmarking',
-        'Tender technical document formulation and validation',
-      ],
-    },
-    {
-      id: 'procurement-and-purchasing',
-      title: 'Procurement and Purchasing',
-      category: 'Biomedical Engineering & HTM',
-      brief: 'Technical support for evaluating, comparing and selecting appropriate medical technologies and equipment based on clinical, technical and operational requirements.',
-      scope: [
-        'Pre-procurement clinical utility and site suitability assessment',
-        'Total cost of ownership and spare-parts viability evaluation',
-        'Facility power quality and environmental tolerance verification',
-        'Supplier technical compliance and warranty appraisal',
+        'Translating clinical workflow needs into clear engineering specifications',
+        'Benchmarking vendor proposals against IEC safety and performance criteria',
+        'Evaluating total cost of ownership, spare-parts availability, and facility power suitability',
+        'Lifecycle replacement planning and safe decommissioning documentation',
       ],
     },
     {
       id: 'commissioning-and-acceptance-testing',
-      title: 'Commissioning and Acceptance Testing',
+      title: 'Installation, Commissioning & Clinical Safety Testing',
       category: 'Clinical Engineering & Quality',
-      brief: 'Technical verification and acceptance support to confirm that medical equipment meets defined specifications, safety requirements and operational expectations before clinical use.',
+      brief:
+        'Site readiness coordination, pre-clinical acceptance testing, IEC 60601 electrical safety verification, and baseline calibration before equipment enters clinical service.',
       scope: [
-        'Electrical safety verification (chassis leakage, ground resistance)',
-        'Baseline output and accuracy calibration benchmarking',
-        'Manufacturer installation protocol compliance check',
-        'Safe handover documentation and clinical sign-off',
-      ],
-    },
-    {
-      id: 'installation',
-      title: 'Installation',
-      category: 'Clinical Engineering & Infrastructure',
-      brief: 'Technical coordination and support for installation, configuration and readiness of medical technology systems within healthcare environments.',
-      scope: [
-        'Environmental, spatial, and electrical readiness verification',
-        'Technical coordination with hospital engineering and clinical staff',
-        'Equipment physical assembly, mounting, and system interconnects',
-        'Initial power-up verification and functional testing',
-      ],
-    },
-    {
-      id: 'decommissioning',
-      title: 'Decommissioning',
-      category: 'Healthcare Technology Management',
-      brief: 'Structured technical support for safe retirement, removal and documentation of medical equipment at the end of its operational lifecycle.',
-      scope: [
-        'Equipment obsolescence and condition audit',
-        'Biohazard, radiation, and electrical risk isolation',
-        'Viable component salvage and parts-bank cataloging',
-        'Hospital inventory deregistration and disposal reporting',
+        'Spatial, environmental, and electrical installation readiness review',
+        'Coordination with hospital engineering teams during installation and power-up',
+        'Electrical safety checks (chassis leakage, earth continuity, functional checks)',
+        'Baseline calibration verification and clinical handover documentation',
       ],
     },
     {
       id: 'technical-medical-technology-consultation',
-      title: 'Technical Medical Technology Consultation',
-      category: 'Biomedical Engineering Advisory',
-      brief: 'Independent biomedical engineering consultation for healthcare technology planning, evaluation, troubleshooting and technology-management decisions.',
+      title: 'Clinical Engineering & Hospital Asset Management',
+      category: 'Operations & HTM Governance',
+      brief:
+        'Independent advisory on hospital medical equipment inventories, preventive and corrective maintenance programs, root-cause failure analysis, and staff training.',
       scope: [
-        'Hospital medical equipment inventory gap analysis',
-        'Preventive maintenance protocol design and optimization',
-        'Technical root-cause failure troubleshooting',
-        'Strategic healthcare technology management guidance',
-      ],
-    },
-    {
-      id: 'market-study-and-product-design',
-      title: 'Market Study and Product Design',
-      category: 'Medical Product Engineering',
-      brief: 'Technical and market-oriented analysis to identify healthcare technology needs and translate them into practical medical product concepts.',
-      scope: [
-        'Clinical unmet need identification and user workflow mapping',
-        'Frugal engineering principles for low-resource healthcare contexts',
-        'Conceptual CAD architecture and mechanical modularity',
-        'Ergonomic, usability, and clinical environment considerations',
-      ],
-    },
-    {
-      id: 'medical-device-regulations-and-standards',
-      title: 'Medical Device Regulations and Standards',
-      category: 'Regulatory & Compliance Guidance',
-      brief: 'Technical guidance for understanding relevant medical-device regulatory pathways, standards and compliance considerations during development and implementation.',
-      scope: [
-        'IEC 60601 medical electrical safety framework guidance',
-        'ISO 13485 quality management concept review',
-        'Technical documentation and design history file structuring',
-        'Risk management considerations according to ISO 14971',
-      ],
-    },
-    {
-      id: 'research-and-development',
-      title: 'Research and Development',
-      category: 'Applied Biomedical R&D',
-      brief: 'Collaborative biomedical engineering R&D spanning medical technology, biosignals, AI, digital health and rehabilitation-oriented applications.',
-      scope: [
-        'Biosignal conditioning and digital filtering pipeline design',
-        'Gait analysis and kinematic sensor data modeling',
-        'Explainable deep learning for clinical movement analysis',
-        'Translational experimental protocols and data collection',
-      ],
-    },
-    {
-      id: 'healthcare-system-digitalization',
-      title: 'Healthcare System Digitalization',
-      category: 'Digital Health & HTM',
-      brief: 'Exploration and technical development of digital approaches for improving healthcare technology management, information flow, monitoring and operational decision-making.',
-      scope: [
-        'Digital maintenance logging and equipment uptime tracking',
-        'Ambulatory patient telemetry and sensor data integration',
-        'Clinical asset tracking and inventory digital workflows',
-        'Data interoperability and digital health infrastructure concepts',
+        'Hospital medical equipment inventory auditing and gap assessment',
+        'Preventive maintenance scheduling and calibration workflow design',
+        'Technical root-cause troubleshooting to reduce critical downtime',
+        'Operator and technician training on safe use and daily care routines',
       ],
     },
     {
       id: 'medical-product-development',
-      title: 'Medical Product Development',
+      title: 'Medical Device Design & Product Development',
       category: 'Medical Product Engineering',
-      brief: 'Support across early-stage medical technology development, including problem definition, technical requirements, concept development, prototyping considerations and product-oriented engineering.',
+      brief:
+        'Early-stage concept development, clinical unmet-need framing, frugal hardware design, embedded sensor prototyping, and benchtop validation planning.',
       scope: [
-        'Translating clinical problems into engineering requirements',
-        'Sensor integration and embedded microcontroller prototyping',
-        'Safety-critical circuit topology and hardware interlocks',
-        'Benchtop validation protocols and functional testing',
+        'Clinical workflow mapping and product requirements definition',
+        'Cost-conscious hardware architecture for low-resource environments',
+        'Sensor interfacing, embedded control, and safety interlock concepts',
+        'Benchtop functional testing and design documentation support',
+      ],
+    },
+    {
+      id: 'medical-device-regulations-and-standards',
+      title: 'Medical Device Standards & Regulatory Guidance',
+      category: 'Standards & Compliance',
+      brief:
+        'Practical engineering guidance on core medical device standards, quality management fundamentals, and risk documentation during development or procurement.',
+      scope: [
+        'IEC 60601 medical electrical safety framework alignment',
+        'ISO 13485 quality management system concept review',
+        'ISO 14971 risk management analysis and hazard mitigation framing',
+        'Design history file and technical documentation structuring',
+      ],
+    },
+    {
+      id: 'research-and-development',
+      title: 'Applied Biomedical R&D & Healthcare Digitalization',
+      category: 'Research & Digital Health',
+      brief:
+        'Collaborative biomedical R&D in biosignal filtering, wearable inertial sensing, gait and mobility analysis, explainable ML, and digital equipment-tracking workflows.',
+      scope: [
+        'Biosignal conditioning, noise reduction, and feature extraction pipelines',
+        'Wearable inertial sensing and single/dual-task gait modeling',
+        'Interpretable machine learning for clinical movement assessment',
+        'Digital asset logging, uptime tracking, and telemetry architecture concepts',
       ],
     },
   ],
 
   about: {
     title: 'About',
-    subtitle: 'Professional Engineering Evolution',
+    subtitle: 'Clinical Engineering Practice & Graduate Biomedical Research',
     leadParagraph:
-      'My mission as a biomedical engineer is defined by the deliberate convergence of building scalable healthcare medical devices, digital health platforms, applied AI in healthcare, and comprehensive healthcare technology management (HTM). Grounded in over three years of direct operational experience with hospital clinical engineering, medical equipment maintenance, and procurement in Ethiopia, my current work bridges hardware engineering with applied intelligence—advancing biosignal processing, gait analysis, rehabilitation engineering, neuroimaging, and computer vision.',
-    
-    sections: [
+      'I am a biomedical engineer working at the intersection of hospital healthcare technology management and applied biomedical research. After spending over three years managing medical equipment operations across regional hospitals, zonal health administration, and private technical services in Ethiopia, I joined Anna University in Chennai to pursue an M.E. in Biomedical Engineering focused on wearable inertial sensing, gait analysis, and explainable machine learning.',
+    highlights: [
+      { value: '3+ Years', label: 'Clinical & HTM Practice' },
+      { value: '3.78 / 4.00', label: 'B.Sc. GPA (Distinction)' },
+      { value: 'M.E. Candidate', label: 'Anna University, Chennai' },
+      { value: 'Grade A', label: 'rTMS Capstone Design' },
+    ],
+    dualTrack: [
       {
-        id: 'foundations',
-        title: 'Engineering Foundations & Neuromodulation Design',
-        period: '2016 – 2021',
-        institution: 'University of Gondar, Ethiopia',
-        narrative:
-          'My academic foundation began with a Bachelor of Science in Biomedical Engineering at the University of Gondar, graduating with a 3.78/4.00 cumulative GPA. For my capstone thesis, I designed a simple, low-cost repetitive Transcranial Magnetic Stimulation (rTMS) system targeted for Major Depressive Disorder in resource-constrained clinics, earning Grade A distinction. This project established a core engineering conviction: that advanced therapeutic technology must be designed with simplicity, accessibility, and practical clinical feasibility at its core.',
+        id: 'industry-track',
+        badge: 'Industry & Clinical Practice',
+        title: 'Healthcare Technology Management & Field Leadership',
+        points: [
+          '3+ years across hospital clinical engineering, zonal asset governance, and technical service management in Ethiopia.',
+          'Direct leadership in medical equipment specification, tender evaluation, installation, calibration, and IEC 60601 safety compliance.',
+          'Hands-on experience reducing equipment downtime and training clinical teams across primary, secondary, and private facilities.',
+        ],
       },
       {
-        id: 'clinical-practice',
-        title: 'Frontline Clinical Engineering & Public Health Systems',
-        period: '2022 – 2024',
-        institution: 'Amhara Regional Health Bureau & Central Gondar Zone Health Department',
-        narrative:
-          'Entering the Ethiopian public healthcare system, I served as a Biomedical Engineer in Debre Birhan and Debark hospitals, followed by an appointment as Biomedical Officer for the Central Gondar Zone Health Department. Across primary and secondary public health facilities, my mandate encompassed medical equipment procurement assessment, technical specification drafting, preventive and corrective maintenance, electrical safety verification, and calibration. Working directly with clinical teams taught me that device uptime, operator training, and robust technology management are immediate determinants of healthcare access and patient outcomes.',
-      },
-      {
-        id: 'technical-leadership',
-        title: 'Technical Operations & Medical Technology Management',
-        period: '2024 – 2025',
-        institution: 'Shine Business PLC, Addis Ababa',
-        narrative:
-          'As Technical Manager at Shine Business PLC in Addis Ababa, I directed engineering operations, supervised technical service teams, and managed client healthcare technology portfolios. My responsibilities centered on technical pre-procurement evaluations, installation oversight, calibration quality assurance, and user training across clinical specialties. This leadership role consolidated practical experience across medical technology lifecycles—connecting clinical requirements, vendor specifications, regulatory compliance, and post-market maintenance.',
-      },
-      {
-        id: 'computational-transition',
-        title: 'Digital Health, Applied AI & Advanced Engineering',
-        period: 'July 2025 – Present',
-        institution: 'Anna University, Chennai, India',
-        narrative:
-          'Recognizing that next-generation healthcare demands scalable medical devices and actionable digital health intelligence, I advanced into graduate engineering research at Anna University. My engineering focus unites biosignal processing, gait analysis, rehabilitation engineering, neuroimaging, and computer vision—building resilient, clinically usable technologies engineered for scale.',
+        id: 'academic-track',
+        badge: 'Academic & R&D',
+        title: 'Graduate Research & Medical Device Innovation',
+        points: [
+          'M.E. in Biomedical Engineering (in progress) at Anna University, Chennai — researching lower-back inertial sensing, gait analysis, and explainable ML.',
+          'B.Sc. in Biomedical Engineering from University of Gondar (GPA 3.78/4.00, Distinction).',
+          'Grade-A capstone thesis designing a low-cost repetitive Transcranial Magnetic Stimulation (rTMS) system for resource-limited settings.',
+        ],
       },
     ],
-
-    corePhilosophy: {
-      statement:
-        '“Effective healthcare innovation requires an intimate understanding of frontline clinical constraints, rigorous physical and signal fundamentals, and transparent, evidence-based computational models.”',
-      author: 'Marye Agegn',
-    },
-
-    cvAccess: {
-      status: 'Available Online & Verified',
-      note: 'Official academic curriculum vitae detailing verified clinical engineering experience, technical specifications, and graduate coursework is available for researchers, academic collaborators, and institutions.',
-      actionLabel: 'Download Verified Academic CV (PDF)',
-      fileUrl: './assets/documents/Marye_Agegn_Academic_CV.pdf',
-    },
   },
 
   research: {
     title: 'Research & Academic Focus',
-    subtitle: 'Current Research • Academic & Research Interests • Future Directions',
+    subtitle: 'Active M.E. Investigation • Research Interests • Future Directions',
 
-    // 1. CURRENT RESEARCH
     currentResearch: {
-      title: 'Lower-Back Inertial Sensing, Mobility Assessment & Explainable AI in Healthcare',
-      status: 'Current Research (In Progress)',
+      title: 'Lower-Back Inertial Sensing, Gait Analysis & Explainable Machine Learning',
+      status: 'In Progress',
       institution: 'Anna University, Chennai, India',
-      laboratory: 'Graduate Research in Gait Analysis',
+      laboratory: 'M.E. Biomedical Engineering Research',
       commenced: 'July 2025',
       highLevelSummary:
-        'Conducting graduate research in gait analysis and mobility assessment using lower-back inertial sensing, with an emphasis on single-task and dual-task walking and explainable machine learning at Anna University, developing transparent computational representations to quantify clinically meaningful mobility biomarkers.',
+        'Investigating ambulatory gait analysis and mobility assessment using a single lower-back wearable inertial sensor across single-task and dual-task walking conditions, pairing signal conditioning with explainable machine learning to identify reliable, clinically interpretable mobility parameters.',
       pillars: [
         {
           title: 'Lower-Back Inertial Sensing',
-          summary: 'Ambulatory kinematic data acquisition, sensor drift compensation, and dynamic coordinate alignment using compact wearable inertial measurement units positioned at the lumbar spine.',
+          summary:
+            'Lumbar-mounted IMU data acquisition, orientation alignment, and drift-mitigated kinematic signal conditioning.',
         },
         {
-          title: 'Mobility Assessment & Gait Analysis',
-          summary: 'Systematic temporal-spatial gait characterization across baseline walking, dual-task cognitive loading conditions, and continuous ambulatory bouts.',
+          title: 'Single- & Dual-Task Gait Analysis',
+          summary:
+            'Spatiotemporal gait characterization under baseline walking and dual-task cognitive-motor loading protocols.',
         },
         {
-          title: 'Explainable Deep Learning',
-          summary: 'Developing transparent, interpretable machine learning models that extract salient movement representations from complex sensor time-series data.',
+          title: 'Explainable Machine Learning',
+          summary:
+            'Interpretable modeling approaches that surface clinically meaningful features from wearable time-series data.',
         },
         {
-          title: 'Clinically Meaningful Mobility Parameters',
-          summary: 'Translating model outputs into robust, reproducible biomechanical biomarkers (stride regularity, step symmetry, dynamic balance indices) for healthcare monitoring.',
+          title: 'Clinical Mobility Biomarkers',
+          summary:
+            'Translating sensor-derived indices such as stride regularity, step symmetry, and dynamic stability into practical monitoring metrics.',
         },
       ],
       notice:
-        'Note: Public research overview is limited to high-level conceptual directions. Detailed experimental protocols, proprietary methodologies, and unpublished results are preserved in academic archives.',
+        'Public summaries remain high-level. Detailed protocols, raw datasets, and unpublished thesis analyses are kept private until peer review.',
     },
 
-    // 2. ACADEMIC & RESEARCH INTERESTS
     academicInterests: {
-      intro: 'My academic and research interests encompass the following biomedical and healthcare technology domains:',
+      intro: 'Primary areas of graduate study, technical inquiry, and research collaboration:',
       items: [
-        { name: 'Biosignal Processing', tag: 'Physiological Conditioning' },
-        { name: 'Gait Analysis', tag: 'Biomechanics & Kinematics' },
-        { name: 'Rehabilitation Engineering', tag: 'Assistive Technologies' },
-        { name: 'Neuroimaging', tag: 'Brain Mapping & Neuromodulation' },
-        { name: 'Healthcare AI', tag: 'Clinical Decision Support' },
-        { name: 'Healthcare Digitalization', tag: 'Digital Health Telemetry' },
-        { name: 'Biomedical Signal Analysis', tag: 'Wavelet & Spectral Methods' },
-        { name: 'Explainable AI in Healthcare', tag: 'Transparent Machine Learning' },
-        { name: 'Medical Technology', tag: 'Hardware Instrumentation' },
-        { name: 'Biomedical Research and Development', tag: 'Translational Engineering' },
+        { name: 'Biosignal Processing', tag: 'Signal Conditioning' },
+        { name: 'Gait Analysis & Biomechanics', tag: 'Kinematics' },
+        { name: 'Wearable Inertial Sensing', tag: 'Ambulatory Monitoring' },
+        { name: 'Explainable AI in Healthcare', tag: 'Interpretable ML' },
+        { name: 'Rehabilitation Engineering', tag: 'Assistive Technology' },
+        { name: 'Medical Device Instrumentation', tag: 'Hardware Design' },
+        { name: 'Healthcare Technology Management', tag: 'Clinical Systems' },
+        { name: 'Digital Health Telemetry', tag: 'Monitoring Systems' },
       ],
     },
 
-    // 3. FUTURE RESEARCH DIRECTIONS
     futureDirections: [
       {
-        theme: 'Scalable Wearable Telemetry',
-        description: 'Engineering ultra-low-burden wearable sensor architectures for continuous ambulatory monitoring in decentralized healthcare settings.',
+        theme: 'Low-Burden Wearable Telemetry',
+        description:
+          'Developing compact, reliable sensor pipelines suited for decentralized clinics and home-based mobility monitoring.',
       },
       {
-        theme: 'Adaptive Assistive Rehabilitation',
-        description: 'Exploring adaptive signal processing models for assistive devices and objective recovery tracking.',
+        theme: 'Rehabilitation & Mobility Tracking',
+        description:
+          'Building objective recovery tracking methods that support clinicians in physiotherapy and assistive-device evaluation.',
       },
       {
-        theme: 'Non-Invasive Neuromodulation Hardware',
-        description: 'Translating low-cost rTMS pulse circuit concepts into safe, standardized hardware platforms for accessible psychiatric and neurological care.',
+        theme: 'Accessible Neuromodulation Hardware',
+        description:
+          'Advancing low-cost rTMS pulse-circuit designs toward standardized, safety-compliant platforms for resource-constrained settings.',
       },
     ],
 
     scopeNote:
-      'Notice: The academic interests and future directions listed above represent areas of active graduate inquiry, scholarly interest, and potential collaboration, clearly distinguished from verified past clinical engineering and operational management.',
+      'Active research and future directions represent ongoing M.E. work and scholarly interests, distinct from completed clinical engineering roles.',
   },
 
   projects: [
     {
       id: 'rtms-low-cost-depression-treatment',
-      title: 'Design of a Simple Low-Cost Repetitive Transcranial Magnetic Stimulation System for Major Depressive Disorder Treatment in Low-Resource Settings',
+      title: 'Low-Cost Repetitive Transcranial Magnetic Stimulation (rTMS) System for Resource-Limited Clinics',
       category: 'Medical Devices',
-      subCategory: 'Therapeutic Neuromodulation & Accessible Hardware',
+      subCategory: 'Neuromodulation Hardware',
       status: 'Completed',
-      academicLevel: 'Undergraduate Capstone Thesis',
+      academicLevel: 'B.Sc. Capstone Thesis',
       date: '2020 – 2021',
       period: '2020 – 2021',
       institution: 'University of Gondar, Ethiopia',
       grade: 'Grade: A',
       shortDescription:
-        'Undergraduate engineering capstone project developing the conceptual architecture, pulsed-discharge power circuitry, and magnetic coil geometry for an accessible rTMS system designed for psychiatric care in resource-limited clinical environments.',
+        'Design of a simplified pulsed-discharge power circuit, safety interlock framework, and magnetic coil geometry for an affordable rTMS system targeting Major Depressive Disorder in low-resource psychiatric settings.',
       problem:
-        'Commercial repetitive Transcranial Magnetic Stimulation (rTMS) systems represent major capital investments and often depend on intricate cooling and power infrastructure, creating prohibitive adoption barriers for psychiatric facilities in low-resource and decentralized settings.',
+        'Commercial rTMS systems carry high capital costs and rely on active liquid cooling and specialized power infrastructure, limiting adoption in low-resource psychiatric facilities.',
       approach:
-        'Evaluated magnetic field attenuation, coil geometry trade-offs, and high-voltage capacitor discharge circuitry to model adequate cortical stimulation depths while prioritizing standard industrial components, straightforward circuit modularity, and passive thermal safety.',
+        'Modeled magnetic field attenuation, circular versus figure-of-eight coil trade-offs, and capacitor-discharge switching topologies using standard components, passive thermal dissipation, and galvanic isolation.',
       outcome:
-        'Successfully completed and defended the design model, validating theoretical circuit feasibility and component selection for low-cost neuromodulation hardware. Evaluated and awarded Grade A by the Department of Biomedical Engineering, University of Gondar.',
+        'Defended the theoretical design and component-level circuit feasibility study before the Department of Biomedical Engineering, earning Grade A distinction.',
       researchRelevance:
-        'Established foundational grounding in medical instrumentation, electromagnetic physics, and safety-critical hardware design, providing an essential engineering foundation that connects physical medical device engineering to current graduate research in computational neurotechnology and biomedical signal processing.',
+        'Built strong foundations in medical device electromagnetics, high-voltage pulse safety, and frugal hardware design that inform my current work in clinical engineering and biomedical instrumentation.',
       technologies: [
         'Electromagnetic Field Modeling',
-        'High-Voltage Pulse Circuit Design',
+        'High-Voltage Pulse Circuitry',
         'Capacitor Discharge Topology',
-        'Coil Geometry & Penetration Analysis',
-        'Medical Device Electrical Safety',
-        'Low-Resource Engineering Constraints',
+        'Coil Geometry Analysis',
+        'Electrical Safety & Isolation',
+        'Low-Resource Design Constraints',
       ],
       technicalSpecs: [
         {
           label: 'Pulse Circuit Topology',
-          value: 'High-voltage energy storage capacitor bank coupled with solid-state controlled switching to produce reproducible short-duration magnetic discharge pulses.',
+          value:
+            'High-voltage energy storage capacitor bank with solid-state controlled switching to deliver reproducible short-duration magnetic discharge pulses.',
         },
         {
           label: 'Coil Geometry & Field Modeling',
-          value: 'Comparative analytical assessment of planar circular and figure-of-eight winding profiles, evaluating cortical penetration depth versus focal stimulation specificity.',
+          value:
+            'Comparative analytical evaluation of planar circular and figure-of-eight winding profiles balancing cortical penetration depth and focal specificity.',
         },
         {
           label: 'Low-Resource Adaptations',
-          value: 'Designed around ambient-temperature air dissipation and realistic duty cycles to avoid complex liquid-nitrogen or circulating-chiller infrastructure.',
+          value:
+            'Engineered around ambient air dissipation and conservative duty cycles to eliminate complex liquid-cooling infrastructure.',
         },
         {
           label: 'Electrical Safety Framework',
-          value: 'Incorporated optocoupler galvanic isolation between timing logic and pulse discharge stages, supplemented by passive bleeder resistors and discharge interlocks.',
+          value:
+            'Optocoupler galvanic isolation between timing logic and high-voltage discharge stages, plus passive bleeder resistors and discharge interlocks.',
         },
       ],
       images: [],
@@ -434,12 +329,11 @@ export const siteData = {
       publication: null,
       demo: null,
       artifactStatus: {
-        institutionalArchive: 'Thesis documentation and design records cataloged at University of Gondar',
-        schematicsAccess: 'Available upon formal academic inquiry',
-        clinicalNotice: 'Theoretical and circuit design capstone — does not claim clinical validation, patient trials, or commercial manufacturing',
+        institutionalArchive: 'Thesis records archived at University of Gondar',
+        schematicsAccess: 'Summary PDF in Documents section; schematics available on inquiry',
+        clinicalNotice: 'Conceptual & circuit design capstone only — no clinical trials or commercial fabrication claimed',
       },
     },
-    // Future projects across Biomedical Signal Processing, Biomechanics, and Healthcare Technology will adhere to this exact schema
   ],
 
   experience: [
@@ -451,31 +345,31 @@ export const siteData = {
       period: '01/11/2024 – 15/07/2025',
       tier: 'Technical Operations Leadership',
       summary:
-        'Directed biomedical engineering technical operations and client healthcare support services, supervising engineering teams, evaluating procurement specifications, and directing equipment maintenance, calibration, and safety compliance across healthcare facilities.',
+        'Led biomedical engineering operations and client healthcare technology support, supervising service teams, reviewing procurement specifications, and overseeing installation, calibration, and safety compliance.',
       themes: [
         'Healthcare Technology Management',
-        'Procurement & Technical Assessment',
-        'Equipment Installation & Commissioning',
-        'Preventive Maintenance & Calibration',
-        'Technical Team Leadership',
-        'Staff & Operator Training',
+        'Procurement & Specifications',
+        'Installation & Commissioning',
+        'Maintenance & Calibration',
+        'Team Leadership',
+        'Operator Training',
       ],
       responsibilities: [
         {
           focus: 'Operations & Team Coordination',
-          detail: 'Supervised biomedical engineering operations, technical staff, and maintenance support contracts for client health institutions.',
+          detail: 'Supervised biomedical engineering staff and client maintenance support contracts across partner health facilities.',
         },
         {
           focus: 'Procurement & Technical Specifications',
-          detail: 'Assessed medical equipment procurement requests, drafted comprehensive technical specifications, and conducted pre-installation site evaluations.',
+          detail: 'Evaluated equipment procurement requests, drafted technical specifications, and conducted pre-installation site assessments.',
         },
         {
           focus: 'Installation, Maintenance & Calibration',
-          detail: 'Directed the installation, regular preventive maintenance, and performance calibration of clinical diagnostic and therapeutic systems.',
+          detail: 'Directed installation, scheduled preventive maintenance, and performance calibration of diagnostic and therapeutic systems.',
         },
         {
           focus: 'Technical Support & Training',
-          detail: 'Delivered operator and biomedical technician training on equipment electrical safety, daily maintenance routines, and troubleshooting protocols.',
+          detail: 'Trained operators and technicians on electrical safety, routine care, and systematic troubleshooting.',
         },
       ],
     },
@@ -487,30 +381,30 @@ export const siteData = {
       period: '28/12/2023 – 30/10/2024',
       tier: 'Zonal Healthcare Administration',
       summary:
-        'Led zonal-level healthcare technology planning and medical equipment oversight across primary and secondary public health facilities, executing systematic equipment audits, technical assessments, and corrective maintenance programs.',
+        'Managed zonal healthcare technology planning and medical equipment oversight across primary and secondary public health facilities through audits, preventive scheduling, and corrective maintenance.',
       themes: [
         'Healthcare Technology Management',
-        'Medical Equipment Auditing',
-        'Preventive Maintenance Scheduling',
-        'Technical Evaluation Advisories',
-        'Public Health Asset Management',
+        'Equipment Auditing',
+        'Preventive Maintenance',
+        'Technical Evaluation Reports',
+        'Public Health Asset Planning',
       ],
       responsibilities: [
         {
           focus: 'Zonal Asset Planning & Inventory',
-          detail: 'Oversaw zonal medical equipment inventory, maintenance scheduling, and healthcare technology planning across primary and secondary facilities.',
+          detail: 'Maintained zonal equipment inventories, maintenance schedules, and planning across primary and secondary facilities.',
         },
         {
           focus: 'Facility Audits & Safety Compliance',
-          detail: 'Conducted systematic facility-level equipment audits, verifying operational status, safety compliance, and decommissioning needs.',
+          detail: 'Performed facility-level audits verifying equipment status, electrical safety compliance, and decommissioning needs.',
         },
         {
           focus: 'Corrective Maintenance & Calibration',
-          detail: 'Executed corrective maintenance and calibration routines on patient monitoring, diagnostic, and clinical laboratory equipment.',
+          detail: 'Executed repairs and calibration checks on patient monitoring, diagnostic, and clinical laboratory equipment.',
         },
         {
-          focus: 'Health Administration Advisories',
-          detail: 'Prepared technical evaluation reports and advisories for health administration regarding medical device allocation and infrastructure readiness.',
+          focus: 'Administrative Advisories',
+          detail: 'Prepared technical evaluation reports guiding equipment allocation and infrastructure readiness decisions.',
         },
       ],
     },
@@ -518,42 +412,39 @@ export const siteData = {
       id: 'amhara-regional-health-bureau',
       position: 'Biomedical Engineer',
       organization: 'Amhara National Regional State Health Bureau',
-      location: 'Debre Birhan and Debark, Ethiopia',
+      location: 'Debre Birhan & Debark, Ethiopia',
       period: '09/04/2022 – 27/12/2023',
       tier: 'Hospital Clinical Engineering',
       summary:
-        'Delivered frontline hospital clinical engineering across regional healthcare facilities, executing medical device installation, corrective maintenance, electrical safety inspections, and clinical staff training to minimize diagnostic equipment downtime.',
+        'Delivered frontline hospital clinical engineering across public regional facilities, handling installation, corrective repairs, electrical safety testing, and clinical staff training to maximize equipment uptime.',
       themes: [
-        'Medical Device Engineering',
+        'Clinical Engineering',
         'Installation & Commissioning',
-        'Corrective & Emergency Repair',
-        'Quality & Electrical Safety',
-        'Hospital Technical Coordination',
+        'Corrective Repair',
+        'Electrical Safety & QA',
+        'Hospital Coordination',
         'Clinical Staff Training',
       ],
       responsibilities: [
         {
           focus: 'Hospital Device Maintenance & Repair',
-          detail: 'Performed installation, acceptance testing, routine maintenance, and emergency repairs on critical diagnostic and therapeutic medical devices.',
+          detail: 'Executed installation, acceptance testing, routine maintenance, and emergency repairs on critical care and diagnostic devices.',
         },
         {
           focus: 'Quality Control & Electrical Safety',
-          detail: 'Enforced medical device quality assurance protocols, electrical safety verifications, and periodic performance calibration checks.',
+          detail: 'Applied quality assurance procedures, electrical safety verification, and periodic performance calibration.',
         },
         {
           focus: 'User Safety & Operator Training',
-          detail: 'Trained hospital clinical and technical personnel on standard operating procedures, safe equipment operation, and preventive care.',
+          detail: 'Trained hospital clinicians and technicians on standard operating procedures, safe operation, and preventive care.',
         },
         {
-          focus: 'Downtime Reduction & Coordination',
-          detail: 'Maintained documented technical service logs and collaborated with hospital administration to reduce critical medical equipment downtime.',
+          focus: 'Downtime Reduction & Documentation',
+          detail: 'Maintained technical service logs and coordinated with hospital leadership to minimize equipment downtime.',
         },
       ],
     },
   ],
-
-  experienceProgressionNote:
-    'From frontline hospital maintenance and safety testing to zonal technology planning and strategic technical management, this clinical grounding revealed real-world challenges in sensor reliability, equipment maintenance, and diagnostic constraints—directly motivating Marye\'s transition into graduate computational biomedical research.',
 
   education: [
     {
@@ -564,18 +455,15 @@ export const siteData = {
       institution: 'Anna University',
       location: 'Chennai, India',
       period: 'July 2025 – Present',
-      status: 'Current / In Progress',
+      status: 'In Progress',
       grade: null,
-      labAffiliation: 'Graduate Research in Gait Analysis & Mobility Assessment',
-      labWorkDetail:
-        'Graduate research in gait analysis and mobility assessment using lower-back inertial sensing, with an emphasis on single-task and dual-task walking and explainable machine learning at Anna University.',
       thesis: {
-        title: 'Lower-Back Inertial Sensing, Mobility Assessment & Gait Analysis',
-        status: 'Graduate Engineering & Research (In Progress)',
+        title: 'Lower-Back Inertial Sensing, Gait Analysis & Explainable Machine Learning',
+        status: 'Active M.E. Research Thesis',
         institution: 'Anna University, Chennai',
       },
       researchConnection:
-        'Connecting official M.E. core coursework in Biosignal Processing, Medical Image Processing, Medical Imaging Systems, and Rehabilitation Engineering directly with current research in gait analysis.',
+        'Integrates M.E. coursework in Biosignal Processing, Rehabilitation Engineering, and Medical Embedded Systems with single- and dual-task wearable gait assessment.',
       coreCourses: [
         {
           code: 'BO3107',
@@ -664,12 +552,11 @@ export const siteData = {
         },
       ],
       keyFocus: [
-        'Biosignal Processing & Filtering (BO3107)',
+        'Biosignal Processing (BO3107)',
         'Medical Image Processing (BO3203)',
         'Medical Imaging Systems (BO3106)',
-        'Gait Analysis & Rehabilitation Engineering (BO3251)',
+        'Gait & Rehabilitation Engineering (BO3251)',
         'Medical Embedded Systems (BO3204)',
-        'Diagnostic & Therapeutic Equipment (BO3102)',
         'Hospital Administration & HTM (BO3201)',
       ],
     },
@@ -684,11 +571,11 @@ export const siteData = {
       grade: 'GPA: 3.78 / 4.00 (Distinction)',
       thesis: {
         title: 'Design of a simple low-cost repetitive Transcranial Magnetic Stimulation system for Major Depressive Disorder treatment in low-resource settings',
-        status: 'Completed (Capstone Thesis)',
+        status: 'B.Sc. Capstone Thesis',
         grade: 'Grade: A',
       },
       researchConnection:
-        'Established core competencies in medical device design, electromagnetic principles, circuit modeling, and physiological systems, culminating in an evaluated capstone design project on accessible neuromodulation technology.',
+        'Built core engineering training in medical device design, electromagnetic modeling, instrumentation, and clinical systems.',
       curriculum: {
         ...GONDAR_BSC_CURRICULUM_METADATA,
         courses: GONDAR_BSC_COURSES,
@@ -696,54 +583,35 @@ export const siteData = {
       keyFocus: [
         'Medical Device Design & Simulation',
         'Biomechanics & Physiological Modeling',
-        'Clinical Engineering & Healthcare Technology',
-        'Medical Instrumentation & Safety Standards',
-        'Biomaterials Basics',
+        'Clinical Engineering & HTM',
+        'Medical Instrumentation & Safety',
+        'Biomaterials Fundamentals',
       ],
     },
   ],
 
-  educationTrajectoryNote:
-    'Academic trajectory spans from undergraduate biomedical hardware engineering and neuromodulation design at the University of Gondar to graduate research in biosignal processing, gait analysis, medical imaging, and rehabilitation engineering at Anna University.',
-
-  // Publications data model: explicitly empty per strict truth-in-content principle
   publications: {
-    statusNote: 'Applied engineering publications and conference contributions are in active preparation.',
+    statusNote: 'Peer-reviewed manuscripts from ongoing M.E. research are in preparation.',
     editorialContext:
-      'In accordance with professional and academic integrity, manuscripts and publications arising from current graduate coursework and gait analysis research at Anna University will be documented here as they are finalized and submitted.',
+      'Verified journal articles and conference papers will be added here upon submission and publication. You can follow persistent scholarly records via ORCID.',
+    orcidUrl: 'https://orcid.org/0009-0000-3831-7618',
+    orcidId: '0009-0000-3831-7618',
     items: [],
-    // Fully typed schema ready for future publication ingest
-    schemaFields: [
-      { field: 'title', type: 'string', description: 'Manuscript or paper title' },
-      { field: 'authors', type: 'array of strings', description: 'Full author list with institutional affiliations' },
-      { field: 'year', type: 'number', description: 'Publication or presentation year' },
-      { field: 'venue', type: 'string', description: 'Journal name or conference proceedings' },
-      { field: 'publicationType', type: 'string', description: 'Journal Article, Conference Paper, Preprint, or Workshop' },
-      { field: 'doi', type: 'string or null', description: 'Digital Object Identifier string' },
-      { field: 'url', type: 'string or null', description: 'Direct link to published paper record or preprint' },
-      { field: 'abstract', type: 'string', description: 'Full scientific abstract text' },
-      { field: 'researchArea', type: 'string', description: 'Primary academic discipline / sub-field' },
-    ],
     plannedDirections: [
       {
-        topic: 'Real-Time Biosignal Processing & Telemetry for Digital Health',
+        topic: 'Lower-Back Inertial Sensing & Dual-Task Gait Analysis with Explainable ML',
         institution: 'Anna University',
-        status: 'Applied engineering development & validation',
+        status: 'M.E. thesis research in progress',
       },
       {
-        topic: 'Generative AI Applications in Adaptive Rehabilitation Engineering',
+        topic: 'Biosignal Conditioning & Feature Extraction for Wearable Mobility Monitoring',
         institution: 'Anna University',
-        status: 'Translational algorithm & systems framework',
+        status: 'Active methodological work',
       },
       {
-        topic: 'Computer Vision Frameworks for Contactless Clinical Movement Monitoring',
-        institution: 'Anna University',
-        status: 'Applied vision and pose estimation pipeline',
-      },
-      {
-        topic: 'Scalable Repetitive Transcranial Magnetic Stimulation (rTMS) Hardware',
+        topic: 'Low-Cost Repetitive Transcranial Magnetic Stimulation (rTMS) Design',
         institution: 'University of Gondar',
-        status: 'Hardware design model & circuit validation archived',
+        status: 'Completed B.Sc. capstone (Grade A)',
       },
     ],
   },
@@ -751,65 +619,67 @@ export const siteData = {
   skills: {
     categories: [
       {
-        id: 'scalable-medical-devices',
-        name: 'Building Scalable Medical Devices',
-        description: 'Hardware prototyping, medical instrumentation, circuit design, and electrical safety standards.',
-        skills: [
-          'Building Scalable & Low-Cost Medical Devices',
-          'Repetitive Transcranial Magnetic Stimulation (rTMS) Design',
-          'Medical Device Electrical Safety (IEC 60601)',
-          'High-Voltage Pulse & Capacitor Discharge Topology',
-          'SolidWorks 3D Modeling & Mechanical Enclosures',
-          'Equipment Installation, Calibration & Safety Verification',
-        ],
-      },
-      {
-        id: 'digital-health-htm',
-        name: 'Digital Health & Healthcare Technology Management',
-        description: 'Hospital equipment lifecycle management, clinical operations, and digital health workflows.',
+        id: 'clinical-engineering-htm',
+        name: 'Clinical Engineering & Healthcare Technology Management',
+        description: 'End-to-end hospital equipment lifecycle governance, clinical operations, and compliance.',
         skills: [
           'Healthcare Technology Management (HTM)',
-          'Medical Device Procurement Governance & Specification Formulation',
+          'Technical Specification & Tender Evaluation',
+          'Procurement & Total Cost of Ownership Review',
+          'Installation, Commissioning & Acceptance Testing',
           'Preventive & Corrective Maintenance Systems',
-          'Hospital Asset Auditing & Technology Planning',
-          'Digital Health & Telemetry Architectures',
-          'Quality Control & Assurance (QC/QA)',
+          'IEC 60601 Electrical Safety & Calibration',
+          'Hospital Asset Auditing & Decommissioning',
+          'Clinical & Technician Training',
         ],
       },
       {
-        id: 'ai-healthcare-vision',
-        name: 'AI in Healthcare & Computer Vision',
-        description: 'Machine learning applications in clinical diagnostics, markerless movement tracking, and imaging.',
+        id: 'medical-devices-hardware',
+        name: 'Medical Device Design & Instrumentation',
+        description: 'Hardware architecture, safety-critical circuitry, and regulatory foundations.',
         skills: [
-          'AI in Healthcare & Clinical Decision Support',
-          'Computer Vision for Patient Mobility & Gait Tracking',
-          'Markerless Spatial Pose Estimation',
-          'Python (Scientific Computing, NumPy, SciPy)',
-          'MATLAB (Signal & Image Processing Toolboxes)',
-          'Diagnostic Image Preprocessing & Feature Extraction',
+          'Low-Cost Medical Device Architecture',
+          'rTMS Pulse-Discharge & Coil Design Concepts',
+          'Galvanic Isolation & Safety Interlocks',
+          'Embedded Sensor Interfacing (ARM / Microcontroller)',
+          'SolidWorks 3D CAD & Enclosure Concepts',
+          'ISO 13485 & ISO 14971 Fundamentals',
         ],
       },
       {
-        id: 'biosignals-genai-neuro',
-        name: 'Biosignal Processing, GenAI & Rehabilitation',
-        description: 'Physiological signal conditioning, generative AI models, and neuroimaging analysis.',
+        id: 'biosignals-biomechanics',
+        name: 'Biosignal Processing & Biomechanics',
+        description: 'Time-series conditioning and movement analysis from wearable and physiological sensors.',
         skills: [
-          'Biosignal Processing (ECG, EMG, EEG & Kinematics)',
-          'Generative AI (gAI) in Rehabilitation Engineering',
-          'Adaptive Assistive Technology & Prosthetics Modeling',
-          'Neuroimaging Analysis & Brain Mapping',
-          'Digital Filtering & Artifact Removal',
-          'Sensor Fusion & Kinematic Telemetry',
+          'Lower-Back Inertial Sensing (IMU)',
+          'Single-Task & Dual-Task Gait Analysis',
+          'ECG, EMG & EEG Signal Conditioning',
+          'Digital Filtering & Wavelet Denoising',
+          'Sensor Orientation & Drift Mitigation',
+          'Spatiotemporal Mobility Biomarkers',
+        ],
+      },
+      {
+        id: 'scientific-computing-ml',
+        name: 'Scientific Computing & Applied Machine Learning',
+        description: 'Data analysis pipelines, reproducible experiments, and interpretable healthcare modeling.',
+        skills: [
+          'Python (NumPy, SciPy, Pandas)',
+          'MATLAB (Signal & Image Processing)',
+          'Explainable Machine Learning (Feature Attribution)',
+          'Deep Learning Fundamentals for Biosignals',
+          'Statistical Experimental Design',
+          'Technical Documentation & Git',
         ],
       },
     ],
   },
 
   contact: {
-    title: 'Contact',
-    subtitle: 'Professional & Academic Inquiries',
+    title: 'Contact & Inquiries',
+    subtitle: 'Industry Consulting • Research Collaboration • BHN Network',
     professionalNote:
-      'Open to academic research collaborations, scientific inquiries, and professional discussions in biomedical engineering, healthcare technology management, and computational clinical AI.',
+      'Available for healthcare technology management consultations, medical device engineering discussions, and academic research collaborations.',
     channels: {
       studentEmail: {
         label: 'Institutional Email',
@@ -817,43 +687,43 @@ export const siteData = {
         value: '2025254026@student.annauniv.edu',
         url: 'mailto:2025254026@student.annauniv.edu',
         type: 'email',
-        note: 'Best for academic inquiries and research correspondence',
+        note: 'Academic inquiries and research correspondence',
       },
       personalEmail: {
-        label: 'Primary / Direct Email',
+        label: 'Direct Email',
         institution: 'Personal',
         value: 'maryeagegn2022@gmail.com',
         url: 'mailto:maryeagegn2022@gmail.com',
         type: 'email',
-        note: 'Direct professional communication',
+        note: 'Industry, consulting, and general inquiries',
       },
       linkedin: {
-        label: 'LinkedIn Profile',
+        label: 'LinkedIn',
         institution: 'Professional Network',
         value: 'marye-agegn-88267a212',
         url: 'https://www.linkedin.com/in/marye-agegn-88267a212/',
         type: 'profile',
-        note: 'Career trajectory & professional connections',
+        note: 'Career history and professional connections',
       },
       orcid: {
-        label: 'ORCID Record',
-        institution: 'Academic Identifier',
+        label: 'ORCID',
+        institution: 'Scholarly Identifier',
         value: '0009-0000-3831-7618',
         url: 'https://orcid.org/0009-0000-3831-7618',
         type: 'academic',
-        note: 'Verified persistent scholarly identity',
+        note: 'Persistent academic identity',
       },
       github: {
-        label: 'GitHub Profile',
+        label: 'GitHub',
         institution: 'Code & Repositories',
         value: 'MARYE-AGEGN',
         url: 'https://github.com/MARYE-AGEGN',
         type: 'code',
-        note: 'Open-source code repositories and project tracking',
+        note: 'Public repositories and project code',
       },
     },
     privacyNotice:
-      'Privacy Notice: In accordance with standard academic and privacy practices, residential addresses, date of birth, personal phone numbers, and messaging apps (e.g. WhatsApp) are intentionally omitted.',
+      'Privacy Notice: Residential addresses, date of birth, personal phone numbers, and private messaging handles are intentionally omitted.',
   },
 
   // --------------------------------------------------------------------------
@@ -862,53 +732,52 @@ export const siteData = {
   posts: [
     {
       id: 'post-1',
-      title: 'Bridging Frontline Clinical Engineering and Wearable Sensor AI',
+      title: 'Why Frontline Clinical Engineering Matters for Healthcare AI',
       slug: 'bridging-clinical-engineering-and-wearable-ai',
       excerpt:
-        'Why machine learning models for health monitoring often fail in hospital practice, and how direct clinical engineering experience provides a vital reality-check for computational biomedical research.',
-      content: `### The Disconnect Between Laboratory AI and Clinical Reality
+        'Lessons from three years in hospital engineering on why practical reliability, maintenance feasibility, and interpretability determine whether health technology succeeds after deployment.',
+      content: `### Moving Beyond Benchmark Datasets
 
-In computational biomedical engineering, algorithms are frequently trained and evaluated on sanitized, curated benchmark datasets. While predictive accuracy on test splits may appear impressive in scholarly papers, deploying these models in real clinical environments reveals a stark reality: sensors shift, hospital staff face severe cognitive workload, power infrastructure fluctuates, and clinicians instinctively distrust black-box predictions that offer no physiological rationale.
+Models trained on curated laboratory datasets often perform very differently inside busy clinics. Sensors shift during daily care, power quality fluctuates, staff work under time pressure, and clinicians rightly question outputs they cannot interpret physiologically.
 
-### Lessons from Three Years in Hospital Wards
+### Lessons from Hospital Operations
 
-Having spent three years as a frontline biomedical engineer, zonal officer, and technical manager in Ethiopia, I witnessed firsthand why sophisticated medical technology is abandoned in hospital storerooms. When a medical device fails in a decentralized facility, the barrier is rarely a lack of computational theory—it is a lack of usability, maintenance feasibility, calibration resilience, and transparent failure modes.
+Over three years working as a hospital biomedical engineer, zonal biomedical officer, and technical manager in Ethiopia, I saw capable equipment sit idle not because the underlying physics failed, but because procurement skipped spare-parts planning, operator training, or realistic maintenance schedules.
 
-### Toward Scalable and Clinically Usable Health Technology
+### Engineering for Real-World Use
 
-As I undertake engineering research in computational biomedical systems at Anna University, my priority is not merely achieving an incremental bump in theoretical metrics. My goal is to develop scalable, clinically grounded signal processing, digital health platforms, and applied AI tools that respect frontline constraints and remain robust for resource-constrained clinical settings.`,
+My graduate work at Anna University applies that same operational mindset to wearable inertial sensing and explainable machine learning: favoring clear signal pipelines, low participant burden, and interpretable outputs that clinicians can evaluate with confidence.`,
       cover_image: null,
       category: 'Clinical Engineering',
-      tags: ['Clinical Engineering', 'Healthcare Technology', 'AI in Healthcare', 'Medical Devices'],
-      reading_time: '5 min read',
+      tags: ['Clinical Engineering', 'Healthcare Technology', 'Explainable ML', 'Medical Devices'],
+      reading_time: '4 min read',
       status: 'published',
       created_at: '2025-08-15T10:00:00Z',
       published_at: '2025-08-15T10:00:00Z',
     },
     {
       id: 'post-2',
-      title: 'Wearable Inertial Sensors in Modern Biomechanics: Opportunities and Challenges',
+      title: 'Practical Considerations for Lower-Back Inertial Gait Monitoring',
       slug: 'wearable-inertial-sensors-in-biomechanics',
       excerpt:
-        'Ambulatory movement tracking with wearable inertial sensors offers transformative potential outside laboratory walls. Examining the engineering, signal processing, and modeling opportunities.',
-      content: `### The Transition to Ambulatory Biomechanical Monitoring
+        'Key engineering trade-offs—sensor alignment, drift handling, and dual-task protocols—when using a single lumbar IMU outside motion-capture laboratories.',
+      content: `### Moving Gait Assessment Beyond Motion Labs
 
-Gold-standard clinical biomechanics has historically relied on multi-camera optoelectronic motion capture and instrumented force plates. While indispensable for laboratory biomechanics, these modalities are capital-intensive, require dedicated spatial real estate, and cannot assess a patient moving naturally in their home or community.
+Optical motion-capture systems and force plates remain reference standards in biomechanics, yet their cost, floor space, and setup time restrict routine use in smaller clinics and community studies.
 
-### Opportunities in Wearable Inertial Sensing
+### Advantages of a Single Lumbar Sensor
 
-The rapid maturation of Micro-Electro-Mechanical Systems (MEMS) inertial sensors has opened remarkable possibilities:
-1. **Continuous ambulatory assessment:** Capturing movement dynamics across natural daily routines rather than snapshot laboratory appointments.
-2. **Minimal participant burden:** Compact, unobtrusive sensors significantly improve compliance and capture authentic biomechanical patterns.
-3. **Multi-domain signal integration:** Combining linear accelerations and angular velocities to capture complex spatial kinematics.
+1. **Low burden:** A single sensor near the body's center of mass reduces setup time and encourages natural walking.
+2. **Continuous capture:** Portable MEMS accelerometers and gyroscopes record extended bouts across single-task and dual-task conditions.
+3. **Scalability:** Lower hardware cost supports multi-site research and future decentralized screening workflows.
 
-### Computational & Signal Challenges
+### Signal Processing Priorities
 
-Ambulatory inertial recordings present unique signal processing hurdles: drift compensation, dynamic sensor orientation alignment, and movement artifact filtration. Extracting reliable clinical insights requires rigorous signal conditioning coupled with robust, clinically validated machine learning models grounded in physiological principles.`,
+Extracting dependable spatiotemporal metrics requires careful attention to mounting consistency, axis alignment, drift mitigation, and artifact rejection before feeding features into statistical or machine learning models.`,
       cover_image: null,
-      category: 'Wearable Sensors',
-      tags: ['Wearable Sensors', 'Biomechanics', 'Signal Processing', 'Healthcare AI'],
-      reading_time: '5 min read',
+      category: 'Biosignal Processing',
+      tags: ['Wearable Sensors', 'Gait Analysis', 'Signal Processing', 'Biomechanics'],
+      reading_time: '4 min read',
       status: 'published',
       created_at: '2025-09-02T14:30:00Z',
       published_at: '2025-09-02T14:30:00Z',
@@ -918,9 +787,9 @@ Ambulatory inertial recordings present unique signal processing hurdles: drift c
   researchUpdates: [
     {
       id: 'ru-1',
-      title: 'Master of Engineering Studies Commenced at Anna University (CEG)',
+      title: 'M.E. Biomedical Engineering Enrollment at Anna University',
       summary:
-        'Formalized graduate enrollment in Biomedical Engineering at Anna University, establishing computational research focus in biomedical signal processing, machine learning, and human movement analysis.',
+        'Commenced graduate studies in Biomedical Engineering at Anna University, Chennai, focusing on biosignal processing, rehabilitation engineering, and wearable gait analysis.',
       category: 'Milestone',
       status: 'published',
       visibility: 'public',
@@ -929,34 +798,23 @@ Ambulatory inertial recordings present unique signal processing hurdles: drift c
     },
     {
       id: 'ru-2',
-      title: 'Biomedical Signal Conditioning & Baseline Benchmarking',
+      title: 'Inertial Signal Conditioning & Preprocessing Evaluation',
       summary:
-        'Conducting exploratory signal conditioning, digital filtering, and baseline time-series preprocessing benchmarks for physiological and kinematic sensor data.',
+        'Evaluating digital filtering, coordinate alignment, and feature extraction pipelines for lower-back inertial gait recordings.',
       category: 'Experiment',
       status: 'published',
       visibility: 'public',
       created_at: '2025-08-28T11:00:00Z',
       published_at: '2025-08-28T11:00:00Z',
     },
-    {
-      id: 'ru-3',
-      title: 'Applied Computer Vision & Contactless Motion Tracking Framework',
-      summary:
-        'Engineered markerless computer vision pipeline benchmarks for contactless clinical movement analysis, posture estimation, and spatial kinematics.',
-      category: 'Milestone',
-      status: 'published',
-      visibility: 'public',
-      created_at: '2025-09-05T16:00:00Z',
-      published_at: '2025-09-05T16:00:00Z',
-    },
   ],
 
   documents: [
     {
       id: 'doc-1',
-      title: 'Academic Curriculum Vitae — Marye Agegn',
+      title: 'Academic & Industry Curriculum Vitae — Marye Agegn',
       description:
-        'Comprehensive curriculum vitae detailing clinical engineering certifications, hospital technology management appointments, undergraduate capstone distinction, and graduate research trajectory.',
+        'Curriculum vitae covering clinical engineering roles, healthcare technology management, B.Sc. capstone distinction, and M.E. research at Anna University.',
       category: 'CV',
       file_url: './assets/documents/Marye_Agegn_Academic_CV.pdf',
       file_type: 'PDF',
@@ -969,9 +827,9 @@ Ambulatory inertial recordings present unique signal processing hurdles: drift c
     },
     {
       id: 'doc-2',
-      title: 'Undergraduate Capstone Summary — Low-Cost rTMS System',
+      title: 'B.Sc. Capstone Summary — Low-Cost rTMS System',
       description:
-        'Technical summary of the Bachelor of Science capstone thesis on capacitor-discharge pulse power circuitry and magnetic coil modeling for psychiatric care in low-resource clinics (Grade A).',
+        'Technical summary of the undergraduate thesis on capacitor-discharge pulse circuitry, safety isolation, and coil modeling for low-resource clinics (Grade A).',
       category: 'Report',
       file_url: './assets/documents/rTMS_Capstone_Summary_Marye_Agegn.pdf',
       file_type: 'PDF',
@@ -984,83 +842,56 @@ Ambulatory inertial recordings present unique signal processing hurdles: drift c
     },
   ],
 
-  media: [
-    {
-      id: 'media-1',
-      title: 'Repetitive Transcranial Magnetic Stimulation: Circuit Topology & Electromagnetic Field Modeling',
-      description:
-        'Technical presentation illustrating the high-voltage pulse discharge circuitry, safety interlocks, and comparative coil geometries engineered for resource-constrained clinical settings.',
-      media_type: 'video',
-      file_url: './assets/media/rtms-circuit-topology.mp4',
-      category: 'Presentation',
-      status: 'published',
-      created_at: '2025-06-10T14:00:00Z',
-    },
-    {
-      id: 'media-2',
-      title: 'Frontline Clinical Engineering: Challenges of Hospital Equipment Uptime in Developing Regions',
-      description:
-        'Technical seminar reviewing practical procurement assessments, electrical safety considerations, and preventive maintenance strategies across regional Ethiopian hospitals.',
-      media_type: 'audio',
-      file_url: './assets/media/clinical-engineering-seminar.mp3',
-      category: 'Seminar',
-      status: 'published',
-      created_at: '2025-07-02T10:00:00Z',
-    },
-  ],
+  media: [],
 
   vision: {
-    title: 'Future Vision & Innovation',
-    subtitle: 'Connecting Clinical Practice, Research, and Healthcare Technology Entrepreneurship',
+    title: 'Future Vision & Biomedical Horizon Network',
+    subtitle: 'Connecting Clinical Engineering, Applied Research & Practical Health Technology',
     leadStatement:
-      'My long-term mission is to build scalable healthcare medical devices, accessible digital health infrastructure, and applied AI tools that transform patient care—especially across decentralized and resource-constrained environments. Rather than allowing innovations to remain isolated prototypes, I engineer practical technologies built for clinical deployment, reliability, and global scale.',
-    trajectoryFormula: 'Scalable Medical Devices → Healthcare Technology Management → Digital Health → Biosignals & GenAI → Global Healthcare Impact',
+      'My long-term goal is to strengthen healthcare systems through dependable medical technology management, practical device engineering, and evidence-based digital health tools—especially in resource-constrained settings where uptime and accessibility directly affect patient care.',
     bhnInitiative: {
       name: 'Biomedical Horizon Network (BHN)',
-      status: 'Developing Professional & Academic Network Under Active Formation',
+      status: 'Developing Professional & Academic Network',
       badge: 'Developing Network',
       summary:
-        'A developing professional and academic network focused on biomedical engineering, healthcare technology, and interdisciplinary collaboration.',
+        'An emerging interdisciplinary network connecting biomedical engineers, clinicians, researchers, and healthcare technology professionals.',
       areas: [
-        'Academic Collaboration',
-        'Biomedical Engineering',
-        'Healthcare Technology',
-        'Biomedical Research',
-        'Medical Technology',
-        'Digital Health',
+        'Clinical Engineering & HTM',
+        'Medical Device Innovation',
+        'Biomedical Research Collaboration',
+        'Digital Health Systems',
         'Professional Development',
-        'Interdisciplinary Networking',
       ],
       coreProblem:
-        'In many developing healthcare environments, critical diagnostic and therapeutic equipment faces premature downtime due to fragmented procurement, lack of local maintenance capacity, absent technical specifications, and limited interdisciplinary training.',
+        'Across many developing healthcare systems, diagnostic and therapeutic equipment suffers premature downtime due to fragmented procurement, limited maintenance capacity, incomplete technical specifications, and gaps in operator training.',
       pillars: [
         {
           number: '01',
-          title: 'Healthcare Technology Management (HTM)',
+          title: 'Healthcare Technology Management',
           description:
-            'Promoting structured preventive maintenance protocols, equipment safety standards (IEC 60601), and technical asset management to maximize healthcare equipment uptime.',
+            'Promoting preventive maintenance routines, IEC 60601 electrical safety checks, and structured hospital asset management.',
         },
         {
           number: '02',
-          title: 'Evidence-Based Procurement Advisory',
+          title: 'Evidence-Based Procurement',
           description:
-            'Sharing technical guidance for pre-procurement specification formulation, comparative equipment evaluation, and facility electrical infrastructure readiness.',
+            'Sharing practical guidance for specification writing, vendor comparison, spare-parts planning, and site readiness.',
         },
         {
           number: '03',
-          title: 'Academic & Research Collaboration',
+          title: 'Research Collaboration',
           description:
-            'Connecting researchers, engineers, and clinical professionals to explore accessible medical technology concepts, digital health solutions, and signal processing innovations.',
+            'Connecting engineers, clinicians, and academics around accessible medical devices, biosignal analysis, and digital health.',
         },
         {
           number: '04',
-          title: 'Technical Capacity Building & Knowledge Sharing',
+          title: 'Capacity Building',
           description:
-            'Supporting continuous professional development, technical documentation exchange, and practical clinical engineering training for biomedical professionals.',
+            'Supporting peer knowledge exchange, technical documentation standards, and ongoing clinical engineering training.',
         },
       ],
       disclaimer:
-        'Notice: The Biomedical Horizon Network (BHN) is an academic and professional initiative under developmental organization. Membership applications are reviewed individually by network leadership prior to activation.',
+        'Note: BHN is currently under active organization. Membership inquiries are reviewed individually before activation.',
     },
   },
 };

@@ -219,10 +219,10 @@ export function Research({ onSelectCollaboration }) {
 
             <div
               style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                gap: 'var(--space-3)',
-                marginTop: 'var(--space-6)',
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 'var(--space-2)',
+                marginTop: 'var(--space-5)',
               }}
               role="list"
               aria-label="Academic and Research Interests"
@@ -231,30 +231,27 @@ export function Research({ onSelectCollaboration }) {
                 <div
                   key={idx}
                   role="listitem"
-                  className="card-base"
                   style={{
-                    padding: 'var(--space-4) var(--space-5)',
+                    padding: '8px 14px',
                     background: '#ffffff',
                     border: '1px solid var(--color-border)',
-                    borderRadius: 'var(--radius-md)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    gap: 'var(--space-2)',
+                    borderRadius: 'var(--radius-full)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
                   }}
                 >
-                  <strong style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)', lineHeight: 1.35 }}>
+                  <strong style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-primary)', fontWeight: 600 }}>
                     {item.name}
                   </strong>
                   <span
                     style={{
-                      fontSize: '0.7rem',
+                      fontSize: '0.68rem',
                       fontFamily: 'var(--font-family-mono)',
                       color: 'var(--color-primary)',
                       background: 'rgba(2, 132, 199, 0.08)',
-                      padding: '2px 8px',
+                      padding: '2px 7px',
                       borderRadius: 'var(--radius-full)',
-                      alignSelf: 'flex-start',
                     }}
                   >
                     {item.tag}

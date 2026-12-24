@@ -109,18 +109,18 @@ export function App() {
             onOpenContact={() => handleOpenGeneralContact('General inquiry')}
           />
           <About about={about} />
+          <Experience experience={experience} />
           <Services onSelectService={handleOpenServiceRequest} />
           <Research onSelectCollaboration={handleOpenResearchCollaboration} />
           <Projects projects={projects} onDiscussProject={(title) => handleOpenResearchCollaboration('Medical technology project', title)} />
-          <Experience experience={experience} />
           <Education education={education} />
           <Publications publications={publications} />
-          <Blog />
-          <Documents />
-          <Media />
-          <Webinars />
-          <Vision onOpenBhnApplication={handleOpenBhnApplication} />
           <Skills skills={skills} />
+          <Documents />
+          <Blog />
+          <Webinars />
+          <Media />
+          <Vision onOpenBhnApplication={handleOpenBhnApplication} />
           <Contact contact={contact} onOpenCollaboration={handleOpenGeneralContact} />
         </main>
       )}

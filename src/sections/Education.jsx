@@ -15,9 +15,6 @@ import { siteData } from '../data/siteData';
 export function Education({ education }) {
   const [selectedBscYear, setSelectedBscYear] = useState('Year III');
   const educationList = education || siteData.education || [];
-  const trajectoryNote =
-    siteData.educationTrajectoryNote ||
-    'Academic trajectory spans from rigorous undergraduate engineering fundamentals and neuromodulation hardware design at the University of Gondar to advanced computational biomedical signal processing, machine learning, and biomechanics at Anna University.';
 
   if (educationList.length === 0) return null;
 
@@ -97,44 +94,6 @@ export function Education({ education }) {
                   )}
                 </div>
 
-                {/* Active Laboratory Work Spotlight (e.g. Gait Analysis Lab) */}
-                {item.labAffiliation && (
-                  <div
-                    style={{
-                      background: 'rgba(2, 132, 199, 0.05)',
-                      border: '1px solid rgba(2, 132, 199, 0.25)',
-                      borderLeft: '4px solid var(--color-primary)',
-                      borderRadius: 'var(--radius-md)',
-                      padding: 'var(--space-4)',
-                      marginBottom: 'var(--space-4)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-1)' }}>
-                      <span
-                        className="badge"
-                        style={{
-                          background: 'var(--color-primary)',
-                          color: '#ffffff',
-                          fontSize: '0.68rem',
-                          fontWeight: 700,
-                          padding: '2px 8px',
-                          borderRadius: 'var(--radius-full)',
-                          letterSpacing: '0.04em',
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        Current Research Focus
-                      </span>
-                      <strong style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
-                        {item.labAffiliation}
-                      </strong>
-                    </div>
-                    <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', lineHeight: '1.6', margin: 0 }}>
-                      {item.labWorkDetail}
-                    </p>
-                  </div>
-                )}
-
                 {/* Thesis / Capstone Research Box */}
                 {item.thesis && (
                   <div className="education-thesis-box" role="region" aria-label="Thesis or Capstone Focus">
@@ -146,7 +105,6 @@ export function Education({ education }) {
                     </div>
                     {item.researchConnection && (
                       <p className="education-connection-text">
-                        <strong style={{ color: 'var(--color-accent-light)' }}>Research Grounding: </strong>
                         {item.researchConnection}
                       </p>
                     )}
@@ -380,32 +338,6 @@ export function Education({ education }) {
           })}
         </div>
 
-        {/* ==================================================================
-            3. ACADEMIC TRAJECTORY SYNTHESIS
-            ================================================================== */}
-        <aside className="education-trajectory-summary" aria-label="Academic Trajectory Synthesis">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-2)' }}>
-            <span
-              style={{
-                fontSize: 'var(--font-size-xs)',
-                fontFamily: 'var(--font-family-mono)',
-                color: 'var(--color-accent-light)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                fontWeight: 'var(--font-weight-bold)',
-              }}
-            >
-              Academic Continuum
-            </span>
-            <span className="badge-tag" style={{ fontSize: '0.65rem' }}>Hardware &rarr; AI Synthesis</span>
-          </div>
-          <h4 style={{ fontSize: 'var(--font-size-base)', color: 'var(--color-text-primary)', marginBottom: 'var(--space-2)' }}>
-            Connecting Biomedical Hardware Grounding to Computational Research
-          </h4>
-          <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', lineHeight: '1.65', margin: 0, maxWidth: '820px' }}>
-            {trajectoryNote}
-          </p>
-        </aside>
       </div>
     </section>
   );

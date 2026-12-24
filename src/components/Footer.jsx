@@ -40,14 +40,14 @@ export function Footer({ personal, contact }) {
             <div>
               <div className="footer-brand-name">{personal.name}</div>
               <p className="footer-brand-desc">
-                {personal.headline} &bull; {personal.currentRole} at {personal.currentInstitution}.
+                Biomedical Engineer &bull; Clinical Operations &amp; M.E. Graduate Researcher at {personal.currentInstitution}.
               </p>
             </div>
           </div>
 
           {/* Approved Professional Links */}
           <ul className="footer-links" aria-label="Professional and academic profile links">
-            {channels.linkedin?.isConfigured && channels.linkedin.url && (
+            {channels.linkedin?.url && (
               <li className="footer-link-item">
                 <a
                   href={channels.linkedin.url}
@@ -59,7 +59,7 @@ export function Footer({ personal, contact }) {
                 </a>
               </li>
             )}
-            {channels.orcid?.isConfigured && channels.orcid.url && (
+            {channels.orcid?.url && (
               <li className="footer-link-item">
                 <a
                   href={channels.orcid.url}
@@ -71,7 +71,7 @@ export function Footer({ personal, contact }) {
                 </a>
               </li>
             )}
-            {channels.github?.isConfigured && channels.github.url && (
+            {channels.github?.url && (
               <li className="footer-link-item">
                 <a
                   href={channels.github.url}
@@ -83,7 +83,7 @@ export function Footer({ personal, contact }) {
                 </a>
               </li>
             )}
-            {channels.studentEmail?.isConfigured && channels.studentEmail.url && (
+            {channels.studentEmail?.url && (
               <li className="footer-link-item">
                 <a
                   href={channels.studentEmail.url}
@@ -122,10 +122,6 @@ export function Footer({ personal, contact }) {
             >
               🔒 Admin Sign In
             </a>
-            <span>•</span>
-            <span>Dynamic Healthcare Platform</span>
-            <span>•</span>
-            <span>Hosted via GitHub Pages</span>
           </div>
         </div>
       </div>

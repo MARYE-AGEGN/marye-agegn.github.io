@@ -20,7 +20,11 @@ export function Webinars() {
     async function loadData() {
       setLoading(true);
       const data = await getWebinars({ includeDrafts: false, includePrivate: false });
-      setWebinars(data);
+      const clean = (data || []).filter((w) => {
+        const urls = [w.recordingUrl, w.liveEventUrl, w.registrationUrl, w.slidesUrl].filter(Boolean).map(String);
+        return !urls.some((u) => u.includes('dQw4w9WgXcQ') || u.includes('SAMPLE_CHANNEL') || u.includes('/sample-'));
+      });
+      setWebinars(clean);
       setLoading(false);
     }
     loadData();
@@ -142,6 +146,31 @@ export function Webinars() {
           </p>
         </div>
 
+        {/* Clean Empty State when no published events exist */}
+        {!loading && webinars.length === 0 ? (
+          <div
+            className="card text-center"
+            style={{
+              padding: 'var(--space-8)',
+              background: '#ffffff',
+              border: '1px solid var(--color-border)',
+              borderRadius: 'var(--radius-lg)',
+              maxWidth: '720px',
+              margin: '0 auto',
+            }}
+          >
+            <h3 style={{ fontSize: 'var(--font-size-lg)', color: 'var(--color-text-primary)', marginBottom: 'var(--space-2)' }}>
+              No Published Sessions Yet
+            </h3>
+            <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', lineHeight: 1.65, margin: '0 auto var(--space-5)', maxWidth: '540px' }}>
+              Upcoming seminars, healthcare technology management workshops, and recorded talks will be listed here once scheduled.
+            </p>
+            <a href="#contact" className="btn btn-secondary btn-sm">
+              Request a Workshop or Guest Lecture →
+            </a>
+          </div>
+        ) : (
+        <>
         {/* Status Tab Filter Bar */}
         <div className="webinars-filter-bar flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
           <div className="category-pill-group flex-wrap justify-center" role="tablist">
@@ -648,6 +677,8 @@ export function Webinars() {
               </div>
             </div>
           </div>
+        )}
+        </>
         )}
       </div>
     </section>

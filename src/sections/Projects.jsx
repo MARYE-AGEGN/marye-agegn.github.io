@@ -15,7 +15,7 @@ import React, { useState } from 'react';
  * - Academic disclosures affirming zero clinical trials, patents, or commercialization claims
  * - Scalable placeholder card establishing future integration of graduate research dossiers
  */
-export function Projects({ projects }) {
+export function Projects({ projects, onDiscussProject }) {
   if (!projects || projects.length === 0) return null;
 
   // Dynamically extract categories solely from verified existing projects
@@ -69,13 +69,10 @@ export function Projects({ projects }) {
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-6)' }}>
             <span style={{ fontSize: 'var(--font-size-xs)', fontFamily: 'var(--font-family-mono)', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
-              Active Category:
+              Category:
             </span>
             <span className="badge-tag" style={{ color: 'var(--color-accent-light)', borderColor: 'var(--color-accent-border)' }}>
               {projects[0]?.category}
-            </span>
-            <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
-              (1 Verified Case Study)
             </span>
           </div>
         )}
@@ -178,8 +175,8 @@ export function Projects({ projects }) {
                   </div>
                 )}
 
-                {/* Expand / Collapse Action Trigger */}
-                <div style={{ marginTop: 'var(--space-4)' }}>
+                {/* Expand / Collapse & Discuss Action Triggers */}
+                <div style={{ marginTop: 'var(--space-4)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-3)' }}>
                   <button
                     type="button"
                     className="project-toggle-btn"
@@ -197,6 +194,16 @@ export function Projects({ projects }) {
                       &#9662;
                     </span>
                   </button>
+                  {typeof onDiscussProject === 'function' && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => onDiscussProject(project.title)}
+                      style={{ whiteSpace: 'nowrap' }}
+                    >
+                      Discuss Project / Request Summary →
+                    </button>
+                  )}
                 </div>
 
                 {/* ==========================================================
@@ -276,25 +283,6 @@ export function Projects({ projects }) {
           })}
         </div>
 
-        {/* ==================================================================
-            5. SCALABLE ARCHITECTURE NOTICE (Future Expansion)
-            ================================================================== */}
-        <aside className="project-future-card" aria-label="Future Project Dossiers">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-2)' }}>
-            <span style={{ fontSize: 'var(--font-size-xs)', fontFamily: 'var(--font-family-mono)', color: 'var(--color-accent-light)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 'var(--font-weight-bold)' }}>
-              Architecture Scalability Notice
-            </span>
-            <span className="badge-tag" style={{ fontSize: '0.65rem' }}>Schema Prepared</span>
-          </div>
-          <h4 style={{ fontSize: 'var(--font-size-base)', color: 'var(--color-text-primary)', marginBottom: 'var(--space-2)' }}>
-            Future Research &amp; Engineering Dossiers
-          </h4>
-          <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', lineHeight: '1.6', margin: 0, maxWidth: '820px' }}>
-            As current engineering and applied research milestones at Anna University (including Scalable Medical Devices, Digital Health Telemetry, and Biosignal Processing frameworks)
-            and collaborative initiatives reach formal milestones, dedicated engineering case studies
-            will populate this section across <span style={{ color: 'var(--color-accent-light)' }}>Scalable Medical Devices</span>, <span style={{ color: 'var(--color-accent-light)' }}>Digital Health</span>, <span style={{ color: 'var(--color-accent-light)' }}>Biosignal Processing</span>, <span style={{ color: 'var(--color-accent-light)' }}>Generative AI &amp; Rehabilitation</span>, and <span style={{ color: 'var(--color-accent-light)' }}>Computer Vision</span> following this exact technical schema.
-          </p>
-        </aside>
       </div>
     </section>
   );

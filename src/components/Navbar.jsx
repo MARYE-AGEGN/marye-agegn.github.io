@@ -1,22 +1,30 @@
 import React, { useState, useEffect, useRef } from 'react';
 
 const dropdownGroups = {
-  education: {
-    label: 'Education',
+  industry: {
+    label: 'Industry',
     items: [
-      { id: 'education', label: 'Education' },
-      { id: 'publications', label: 'Publications' },
-      { id: 'research', label: 'Research' },
-      { id: 'projects', label: 'Projects' },
+      { id: 'experience', label: 'Experience' },
+      { id: 'services', label: 'Services' },
+      { id: 'skills', label: 'Skills' },
     ],
   },
-  media: {
-    label: 'Media',
+  academic: {
+    label: 'Academic',
     items: [
-      { id: 'media', label: 'Media' },
-      { id: 'webinars', label: 'Webinars & Talks' },
-      { id: 'blog', label: 'Blog & Notes' },
+      { id: 'research', label: 'Research' },
+      { id: 'projects', label: 'Projects' },
+      { id: 'education', label: 'Education' },
+      { id: 'publications', label: 'Publications' },
+    ],
+  },
+  resources: {
+    label: 'Resources',
+    items: [
       { id: 'documents', label: 'Documents & CV' },
+      { id: 'blog', label: 'Blog & Notes' },
+      { id: 'webinars', label: 'Webinars & Talks' },
+      { id: 'media', label: 'Media' },
     ],
   },
 };
@@ -168,13 +176,6 @@ export function Navbar({ navigation, personal, onOpenSearch, onOpenCollaboration
           >
             About
           </a>
-          <a
-            href="#experience"
-            onClick={(e) => handleNavClick(e, 'experience')}
-            className={`nav-item-link ${isMainPage && activeSection === 'experience' ? 'active' : ''}`}
-          >
-            Experience
-          </a>
 
           {Object.entries(dropdownGroups).map(([key, group]) => (
             <div
@@ -227,13 +228,6 @@ export function Navbar({ navigation, personal, onOpenSearch, onOpenCollaboration
             className={`nav-item-link ${isMainPage && activeSection === 'vision' ? 'active' : ''}`}
           >
             Vision
-          </a>
-          <a
-            href="#skills"
-            onClick={(e) => handleNavClick(e, 'skills')}
-            className={`nav-item-link ${isMainPage && activeSection === 'skills' ? 'active' : ''}`}
-          >
-            Skills
           </a>
           <a
             href="#contact"
@@ -375,15 +369,6 @@ export function Navbar({ navigation, personal, onOpenSearch, onOpenCollaboration
                 <span>About</span>
               </a>
             </li>
-            <li>
-              <a
-                href="#experience"
-                onClick={(e) => handleNavClick(e, 'experience')}
-                className={`mobile-nav-item-link ${isMainPage && activeSection === 'experience' ? 'active' : ''}`}
-              >
-                <span>Experience</span>
-              </a>
-            </li>
 
             {Object.entries(dropdownGroups).map(([key, group]) => (
               <li key={key} className="mobile-nav-dropdown">
@@ -431,16 +416,7 @@ export function Navbar({ navigation, personal, onOpenSearch, onOpenCollaboration
                 onClick={(e) => handleNavClick(e, 'vision')}
                 className={`mobile-nav-item-link ${isMainPage && activeSection === 'vision' ? 'active' : ''}`}
               >
-                <span>Vision</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="#skills"
-                onClick={(e) => handleNavClick(e, 'skills')}
-                className={`mobile-nav-item-link ${isMainPage && activeSection === 'skills' ? 'active' : ''}`}
-              >
-                <span>Skills</span>
+                <span>Vision &amp; BHN</span>
               </a>
             </li>
             <li>

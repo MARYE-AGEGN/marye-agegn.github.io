@@ -201,7 +201,7 @@ const INITIAL_SEED_ITEMS = [
     path: '/assets/images/bhn-logo.jpg',
     localPreviewUrl: './assets/images/bhn-logo.jpg',
     dimensions: { width: 1024, height: 1024 },
-    altText: 'Biomedical Horizon Network (BHN) Emblem — Enabling Impossible',
+    altText: 'Biomedical Horizon Network (BHN) Emblem',
     description: 'Official initiative brand emblem and logo for Biomedical Horizon Network.',
     isProjectAsset: true,
     created_at: '2025-08-01T10:00:00Z',
