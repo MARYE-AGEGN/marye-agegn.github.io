@@ -103,7 +103,8 @@ export function Blog() {
         ) : (
           <div className="blog-grid">
             {filteredPosts.map((post) => {
-              const coverImg = post.cover_image || post.featured_image;
+              const rawCover = post.cover_image || post.featured_image;
+              const coverImg = rawCover && !String(rawCover).startsWith('blob:') ? rawCover : null;
               return (
               <article key={post.id} className="blog-card card">
                 {coverImg && (
@@ -119,6 +120,9 @@ export function Blog() {
                       border: '1px solid var(--color-border)',
                     }}
                     loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
                   />
                 )}
                 <div className="blog-card-header">
@@ -181,20 +185,28 @@ export function Blog() {
               </div>
 
               <div className="modal-body">
-                {(activePost.cover_image || activePost.featured_image) && (
-                  <img
-                    src={activePost.cover_image || activePost.featured_image}
-                    alt={activePost.featured_image_alt || activePost.title}
-                    style={{
-                      width: '100%',
-                      maxHeight: '320px',
-                      objectFit: 'cover',
-                      borderRadius: 'var(--radius-md)',
-                      marginBottom: 'var(--space-5)',
-                      border: '1px solid var(--color-border)',
-                    }}
-                  />
-                )}
+                {(() => {
+                  const rawActiveCover = activePost.cover_image || activePost.featured_image;
+                  const activeCover = rawActiveCover && !String(rawActiveCover).startsWith('blob:') ? rawActiveCover : null;
+                  if (!activeCover) return null;
+                  return (
+                    <img
+                      src={activeCover}
+                      alt={activePost.featured_image_alt || activePost.title}
+                      style={{
+                        width: '100%',
+                        maxHeight: '320px',
+                        objectFit: 'cover',
+                        borderRadius: 'var(--radius-md)',
+                        marginBottom: 'var(--space-5)',
+                        border: '1px solid var(--color-border)',
+                      }}
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                  );
+                })()}
                 <h2 className="article-title">{activePost.title}</h2>
                 <p className="article-lead-excerpt">{activePost.excerpt}</p>
 

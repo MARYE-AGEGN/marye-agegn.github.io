@@ -712,6 +712,33 @@ ON CONFLICT (id) DO UPDATE SET
   file_size_limit = 20971520,
   allowed_mime_types = ARRAY['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
 
+-- Public media bucket for blog cover images, thumbnails, and recorded clips
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'media',
+  'media',
+  true,
+  52428800, -- 50MB limit
+  ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'video/mp4', 'video/webm', 'audio/mpeg']
+)
+ON CONFLICT (id) DO UPDATE SET
+  public = true,
+  file_size_limit = 52428800,
+  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'video/mp4', 'video/webm', 'audio/mpeg'];
+
+DROP POLICY IF EXISTS "Public read media bucket" ON storage.objects;
+CREATE POLICY "Public read media bucket"
+  ON storage.objects FOR SELECT
+  TO public
+  USING (bucket_id = 'media');
+
+DROP POLICY IF EXISTS "Admin manage media bucket" ON storage.objects;
+CREATE POLICY "Admin manage media bucket"
+  ON storage.objects FOR ALL
+  TO authenticated
+  USING (bucket_id = 'media' AND public.is_admin())
+  WITH CHECK (bucket_id = 'media' AND public.is_admin());
+
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
   'collaboration-attachments',

@@ -45,14 +45,106 @@ function saveLocalData(key, data) {
 // ------------------------------------------------------------------------------
 // 1. POSTS / ARTICLES
 // ------------------------------------------------------------------------------
+function isEphemeralBlobUrl(url) {
+  return typeof url === 'string' && url.trim().toLowerCase().startsWith('blob:');
+}
+
+function sanitizeCoverImageUrl(url) {
+  if (!url || typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  if (!trimmed || isEphemeralBlobUrl(trimmed)) return null;
+  if (trimmed.startsWith('/assets/')) return `.${trimmed}`;
+  return trimmed;
+}
+
 function normalizePostRecord(post) {
   if (!post) return post;
+  const resolvedCover = sanitizeCoverImageUrl(post.cover_image || post.featured_image || null);
   return {
     ...post,
-    cover_image: post.cover_image || post.featured_image || null,
-    featured_image: post.featured_image || post.cover_image || null,
+    cover_image: resolvedCover,
+    featured_image: resolvedCover,
     tags: Array.isArray(post.tags) ? post.tags : [],
   };
+}
+
+function compressImageToDataUrl(file, maxWidth = 1200, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    if (!file) {
+      reject(new Error('No image file provided.'));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image file.'));
+    reader.onload = () => {
+      const rawDataUrl = String(reader.result || '');
+      // Preserve SVGs and small PNGs/WebPs cleanly without re-encoding
+      if (file.type === 'image/svg+xml' || (file.size <= 250 * 1024 && (file.type === 'image/png' || file.type === 'image/webp'))) {
+        resolve(rawDataUrl);
+        return;
+      }
+
+      const img = new Image();
+      img.onerror = () => resolve(rawDataUrl);
+      img.onload = () => {
+        try {
+          const scale = img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
+          const targetW = Math.max(1, Math.round(img.naturalWidth * scale));
+          const targetH = Math.max(1, Math.round(img.naturalHeight * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          const outMime = file.type === 'image/png' && file.size < 450 * 1024 ? 'image/png' : 'image/jpeg';
+          resolve(canvas.toDataURL(outMime, quality));
+        } catch {
+          resolve(rawDataUrl);
+        }
+      };
+      img.src = rawDataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+export async function uploadBlogImage(file) {
+  if (!file || !(file.type || '').startsWith('image/')) {
+    return { success: false, error: 'Please select a valid image file (JPG, PNG, WebP, or SVG).' };
+  }
+
+  // 1. Try uploading to Supabase Storage public 'media' bucket first
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const safeName = String(file.name || 'cover.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const storagePath = `blog/${Date.now()}_${safeName}`;
+      const { error: uploadErr } = await supabase.storage
+        .from('media')
+        .upload(storagePath, file, {
+          cacheControl: '31536000',
+          upsert: true,
+          contentType: file.type,
+        });
+
+      if (!uploadErr) {
+        const { data: pubData } = supabase.storage.from('media').getPublicUrl(storagePath);
+        if (pubData?.publicUrl) {
+          return { success: true, url: pubData.publicUrl, storage: 'supabase' };
+        }
+      }
+    } catch {
+      // Bucket may not exist yet — fall back transparently to permanent compressed data URL
+    }
+  }
+
+  // 2. Reliable permanent fallback: compressed data URL stored directly in the post record
+  try {
+    const dataUrl = await compressImageToDataUrl(file);
+    return { success: true, url: dataUrl, storage: 'embedded' };
+  } catch (err) {
+    return { success: false, error: err?.message || 'Failed to process image.' };
+  }
 }
 
 export async function getPosts(includeDrafts = false) {
@@ -98,7 +190,7 @@ export async function savePost(postData) {
     slug: String(postData.slug || `post-${Date.now()}`).trim(),
     excerpt: String(postData.excerpt || '').trim(),
     content: String(postData.content || ''),
-    cover_image: postData.cover_image || postData.featured_image || null,
+    cover_image: sanitizeCoverImageUrl(postData.cover_image || postData.featured_image || null),
     category: String(postData.category || 'Clinical Engineering').trim(),
     tags: cleanTags,
     reading_time: String(postData.reading_time || '5 min read').trim(),

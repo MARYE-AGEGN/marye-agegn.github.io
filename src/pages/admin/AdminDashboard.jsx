@@ -24,6 +24,7 @@ import {
   getWebinars,
   saveWebinar,
   deleteWebinar,
+  uploadBlogImage,
   getReviews,
   updateReviewStatus,
   deleteReview,
@@ -119,6 +120,7 @@ export function AdminDashboard() {
   const [aiPostLoading, setAiPostLoading] = useState(false);
   const [aiPostError, setAiPostError] = useState('');
   const [showPostPreview, setShowPostPreview] = useState(false);
+  const [postImageUploading, setPostImageUploading] = useState(false);
 
   const [editingResearch, setEditingResearch] = useState(null);
   const [editingDoc, setEditingDoc] = useState(null);
@@ -788,9 +790,11 @@ export function AdminDashboard() {
         media_type: selected.type || 'video',
       });
     } else if (pickerConfig.target === 'postImage' && editingPost) {
+      const normalizedPath = selected.path?.startsWith('/assets/') ? `.${selected.path}` : selected.path;
       setEditingPost({
         ...editingPost,
-        featured_image: selected.path,
+        cover_image: normalizedPath,
+        featured_image: normalizedPath,
         featured_image_alt: selected.altText || selected.title,
       });
     } else if (pickerConfig.target === 'researchFigure' && editingResearch) {
@@ -2174,25 +2178,87 @@ export function AdminDashboard() {
                         📁 Choose from Media Library
                       </button>
                     </div>
-                    <UniversalFileUploader
-                      acceptedType="image"
-                      initialValue={
-                        editingPost.featured_image
-                          ? { filename: editingPost.featured_image.split('/').pop(), path: editingPost.featured_image }
-                          : null
-                      }
-                      onFileSelected={(meta) => {
-                        setEditingPost((prev) => ({
-                          ...prev,
-                          featured_image: meta.localPreviewUrl || meta.path,
-                          featured_image_path: meta.path,
-                        }));
-                      }}
-                      onFileRemoved={() => {
-                        setEditingPost((prev) => ({ ...prev, featured_image: '', featured_image_path: '' }));
-                      }}
-                      helpText="Upload an article cover image or pick from the media library."
-                    />
+                    {(() => {
+                      const rawImg = editingPost.cover_image || editingPost.featured_image || '';
+                      const isDeadBlob = String(rawImg).startsWith('blob:');
+                      return (
+                        <>
+                          {isDeadBlob && (
+                            <div
+                              style={{
+                                marginBottom: '8px',
+                                padding: '8px 12px',
+                                borderRadius: 'var(--radius-sm)',
+                                background: '#fffbeb',
+                                border: '1px solid #fcd34d',
+                                color: '#92400e',
+                                fontSize: '0.78rem',
+                                fontWeight: 600,
+                              }}
+                            >
+                              ⚠ This article has an expired browser preview link (`blob:`). Please re-upload the image below and click <strong>Save &amp; Publish Live</strong> to store it permanently.
+                            </div>
+                          )}
+                          <UniversalFileUploader
+                            acceptedType="image"
+                            initialValue={
+                              rawImg && !isDeadBlob
+                                ? { filename: rawImg.startsWith('data:') ? 'Embedded cover image' : rawImg.split('/').pop(), path: rawImg }
+                                : null
+                            }
+                            onFileSelected={async (meta) => {
+                              if (!meta?.file) return;
+                              setPostImageUploading(true);
+                              const res = await uploadBlogImage(meta.file);
+                              setPostImageUploading(false);
+                              if (res.success && res.url) {
+                                setEditingPost((prev) => ({
+                                  ...prev,
+                                  cover_image: res.url,
+                                  featured_image: res.url,
+                                  featured_image_path: res.storage === 'supabase' ? res.url : (meta.path || ''),
+                                }));
+                                showToast(
+                                  res.storage === 'supabase'
+                                    ? 'Cover image uploaded to Supabase Storage!'
+                                    : 'Cover image compressed & ready to save permanently!'
+                                );
+                              } else {
+                                setAiPostError(res.error || 'Could not process cover image.');
+                              }
+                            }}
+                            onFileRemoved={() => {
+                              setEditingPost((prev) => ({
+                                ...prev,
+                                cover_image: '',
+                                featured_image: '',
+                                featured_image_path: '',
+                              }));
+                            }}
+                            helpText="Images are automatically saved permanently (compressed if needed) so they never break after refresh."
+                          />
+                          {postImageUploading && (
+                            <div style={{ marginTop: '6px', fontSize: '0.78rem', color: '#0369a1', fontWeight: 600 }}>
+                              ⏳ Uploading &amp; optimizing cover image...
+                            </div>
+                          )}
+                          <input
+                            type="text"
+                            value={isDeadBlob || rawImg.startsWith('data:') ? '' : rawImg}
+                            onChange={(e) => {
+                              const val = e.target.value.trim();
+                              setEditingPost((prev) => ({
+                                ...prev,
+                                cover_image: val,
+                                featured_image: val,
+                              }));
+                            }}
+                            placeholder="Or paste a permanent https:// image URL (optional)"
+                            style={{ marginTop: '8px', fontSize: '0.8rem' }}
+                          />
+                        </>
+                      );
+                    })()}
                   </div>
 
                   {/* AI Writing & Humanizer Assistant */}
