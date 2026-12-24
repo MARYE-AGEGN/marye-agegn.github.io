@@ -15,6 +15,7 @@ export const siteData = {
     headline: 'Biomedical Engineer | Clinical Operations & HTM | Graduate Researcher in Gait Analysis & Biosignal Processing',
     currentRole: 'Biomedical Engineer & M.E. Graduate Researcher',
     currentInstitution: 'Anna University, Chennai, India',
+    location: 'Addis Ababa, Ethiopia',
     currentFocus:
       'Graduate research in gait analysis and mobility assessment using lower-back inertial sensing, focusing on single-task and dual-task walking and explainable machine learning',
     startDate: '18 July 2025',
@@ -79,6 +80,7 @@ export const siteData = {
     { id: 'webinars', label: 'Webinars & Talks' },
     { id: 'media', label: 'Media' },
     { id: 'vision', label: 'Vision & BHN' },
+    { id: 'reviews', label: 'Reviews & Feedback' },
     { id: 'contact', label: 'Contact' },
   ],
 
@@ -722,8 +724,6 @@ export const siteData = {
         note: 'Public repositories and project code',
       },
     },
-    privacyNotice:
-      'Privacy Notice: Residential addresses, date of birth, personal phone numbers, and private messaging handles are intentionally omitted.',
   },
 
   // --------------------------------------------------------------------------

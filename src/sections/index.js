@@ -13,4 +13,5 @@ export { Documents } from './Documents';
 export { Media } from './Media';
 export { Webinars } from './Webinars';
 export { Vision } from './Vision';
+export { Reviews } from './Reviews';
 

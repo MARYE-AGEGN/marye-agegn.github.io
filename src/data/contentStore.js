@@ -890,3 +890,153 @@ export async function deleteWebinar(id) {
 
 export { searchRegistryWebinarsAndVideos as searchWebinarsAndVideos };
 
+// ------------------------------------------------------------------------------
+// 7. ACKNOWLEDGEMENTS, REVIEWS & QUICK FEEDBACK
+// ------------------------------------------------------------------------------
+const LOCAL_STORAGE_REVIEWS_KEY = 'marye_portfolio_reviews';
+
+function isUuidLike(id) {
+  return typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+
+function readLocalReviews() {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_REVIEWS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalReviews(items) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(LOCAL_STORAGE_REVIEWS_KEY, JSON.stringify(items));
+  } catch (e) {
+    console.warn('Failed to save reviews locally:', e);
+  }
+}
+
+export async function getReviews({ includeHidden = false, reviewType = null } = {}) {
+  const localItems = readLocalReviews();
+  let remoteItems = [];
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      let query = supabase.from('reviews').select('*').order('created_at', { ascending: false });
+      if (!includeHidden) {
+        query = query.eq('status', 'published');
+      }
+      if (reviewType) {
+        query = query.eq('review_type', reviewType);
+      }
+      const { data, error } = await query;
+      if (!error && Array.isArray(data)) {
+        remoteItems = data;
+      }
+    } catch {
+      // Gracefully fall back to local store when table is not yet created
+    }
+  }
+
+  // Merge remote + local items deduplicating by id
+  const seen = new Set();
+  const merged = [];
+  for (const item of [...remoteItems, ...localItems]) {
+    if (!item || !item.id || seen.has(item.id)) continue;
+    seen.add(item.id);
+    if (!includeHidden && item.status !== 'published') continue;
+    if (reviewType && item.review_type !== reviewType) continue;
+    merged.push(item);
+  }
+
+  merged.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+  return merged;
+}
+
+export async function submitReview(reviewData) {
+  const rating = Number(reviewData?.rating || 0);
+  const comment = String(reviewData?.comment || '').trim();
+  if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+    return { success: false, error: 'Please select a star rating between 1 and 5.' };
+  }
+  if (!comment) {
+    return { success: false, error: 'Please enter a short review or feedback message.' };
+  }
+
+  const reviewType = reviewData.review_type === 'quick_feedback' ? 'quick_feedback' : 'review';
+  const payload = {
+    reviewer_name: String(reviewData.reviewer_name || 'Anonymous Visitor').trim() || 'Anonymous Visitor',
+    reviewer_role: String(reviewData.reviewer_role || '').trim(),
+    organization: String(reviewData.organization || '').trim(),
+    relationship: String(reviewData.relationship || (reviewType === 'quick_feedback' ? 'Website Visitor' : 'Clinical & Industry Colleague')).trim(),
+    rating: Math.round(rating),
+    title: String(reviewData.title || '').trim(),
+    comment,
+    review_type: reviewType,
+    status: 'published',
+    created_at: new Date().toISOString(),
+  };
+
+  let savedItem = { id: `rev-${Date.now()}`, ...payload };
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data, error } = await supabase.from('reviews').insert([payload]).select().single();
+      if (!error && data) {
+        savedItem = data;
+      } else {
+        // Fallback so Marye still receives the review/feedback in Supabase contact_messages
+        await supabase.from('contact_messages').insert([
+          {
+            name: payload.reviewer_name,
+            email: 'feedback@portfolio.local',
+            organization: payload.organization || payload.reviewer_role || '',
+            category: reviewType === 'quick_feedback' ? 'Quick Feedback' : 'Review & Rating',
+            subject: `${payload.rating}/5 ★ — ${payload.title || payload.relationship}`,
+            message: payload.comment,
+            created_at: payload.created_at,
+          },
+        ]);
+      }
+    } catch {
+      // Keep local fallback seamlessly
+    }
+  }
+
+  const current = readLocalReviews();
+  writeLocalReviews([savedItem, ...current.filter((r) => r.id !== savedItem.id)]);
+  return { success: true, review: savedItem };
+}
+
+export async function updateReviewStatus(id, status) {
+  const nextStatus = status === 'hidden' ? 'hidden' : 'published';
+  if (isSupabaseConfigured && supabase && isUuidLike(id)) {
+    try {
+      await supabase.from('reviews').update({ status: nextStatus }).eq('id', id);
+    } catch {
+      // Keep local sync
+    }
+  }
+  const current = readLocalReviews();
+  const updated = current.map((r) => (r.id === id ? { ...r, status: nextStatus } : r));
+  writeLocalReviews(updated);
+  return { success: true };
+}
+
+export async function deleteReview(id) {
+  if (isSupabaseConfigured && supabase && isUuidLike(id)) {
+    try {
+      await supabase.from('reviews').delete().eq('id', id);
+    } catch {
+      // Keep local sync
+    }
+  }
+  const current = readLocalReviews();
+  writeLocalReviews(current.filter((r) => r.id !== id));
+  return { success: true };
+}
+

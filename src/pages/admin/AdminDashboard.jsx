@@ -24,6 +24,9 @@ import {
   getWebinars,
   saveWebinar,
   deleteWebinar,
+  getReviews,
+  updateReviewStatus,
+  deleteReview,
 } from '../../data/contentStore';
 import { getMediaLibrary } from '../../data/mediaStore';
 import { UniversalFileUploader } from '../../components/common/UniversalFileUploader';
@@ -82,6 +85,7 @@ export function AdminDashboard() {
   const [collaborations, setCollaborations] = useState([]);
   const [inquiries, setInquiries] = useState([]);
   const [bhnApplications, setBhnApplications] = useState([]);
+  const [reviewsList, setReviewsList] = useState([]);
   const [inquiryStatusFilter, setInquiryStatusFilter] = useState('All');
   const [bhnStatusFilter, setBhnStatusFilter] = useState('All');
   const [isAddingBhnMember, setIsAddingBhnMember] = useState(false);
@@ -207,7 +211,7 @@ export function AdminDashboard() {
   useEffect(() => {
     if (!isAuthenticated) return;
     async function loadAll() {
-      const [allPosts, allResearch, allDocs, allMedia, allMsgs, allCollabs, allInq, allBhn, allWebinars] = await Promise.all([
+      const [allPosts, allResearch, allDocs, allMedia, allMsgs, allCollabs, allInq, allBhn, allWebinars, allReviews] = await Promise.all([
         getPosts(true),
         getResearchUpdates(true),
         getDocuments(),
@@ -217,6 +221,7 @@ export function AdminDashboard() {
         getInquiries(),
         getBhnApplications(),
         getWebinars({ includeDrafts: true, includePrivate: true }),
+        getReviews({ includeHidden: true }),
       ]);
       setPosts(allPosts);
       setResearchUpdates(allResearch);
@@ -227,6 +232,7 @@ export function AdminDashboard() {
       setInquiries(allInq);
       setBhnApplications(allBhn);
       setWebinarList(allWebinars || []);
+      setReviewsList(allReviews || []);
       setMediaLibraryItems(getMediaLibrary());
     }
     loadAll();
@@ -1112,6 +1118,13 @@ export function AdminDashboard() {
           badge: pendingBhnCount > 0 ? `${pendingBhnCount} Pending` : bhnApplications.length,
           badgeType: pendingBhnCount > 0 ? 'warning' : 'neutral',
         },
+        {
+          id: 'reviews',
+          icon: '⭐',
+          label: 'Reviews & Feedback',
+          badge: reviewsList.length,
+          badgeType: 'neutral',
+        },
       ],
     },
     {
@@ -1144,6 +1157,8 @@ export function AdminDashboard() {
         return 'Client Inquiries';
       case 'bhn':
         return 'BHN Network Members';
+      case 'reviews':
+        return 'Reviews, Acknowledgements & Feedback';
       case 'docs':
         return 'Documents & Academic CV';
       case 'media_library':
@@ -3391,6 +3406,116 @@ export function AdminDashboard() {
         )}
 
         {/* ------------------------------------------------------- */}
+        {/* ------------------------------------------------------- */}
+        {/* TAB: REVIEWS, ACKNOWLEDGEMENTS & FEEDBACK               */}
+        {/* ------------------------------------------------------- */}
+        {activeTab === 'reviews' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="card p-5" style={{ background: '#ffffff', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}>
+                <div className="text-xs font-semibold" style={{ color: '#475569' }}>Total Entries</div>
+                <div className="text-2xl font-bold mt-1" style={{ color: '#0f172a' }}>{reviewsList.length}</div>
+              </div>
+              <div className="card p-5" style={{ background: '#ffffff', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}>
+                <div className="text-xs font-semibold" style={{ color: '#475569' }}>Quick Feedback Items</div>
+                <div className="text-2xl font-bold mt-1" style={{ color: '#0369a1' }}>
+                  {reviewsList.filter((r) => r.review_type === 'quick_feedback').length}
+                </div>
+              </div>
+              <div className="card p-5" style={{ background: '#ffffff', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}>
+                <div className="text-xs font-semibold" style={{ color: '#475569' }}>Average Rating</div>
+                <div className="text-2xl font-bold mt-1" style={{ color: '#d97706' }}>
+                  {reviewsList.length > 0
+                    ? `${(reviewsList.reduce((s, r) => s + (Number(r.rating) || 0), 0) / reviewsList.length).toFixed(1)} / 5 ★`
+                    : '—'}
+                </div>
+              </div>
+            </div>
+
+            {reviewsList.length === 0 ? (
+              <div className="card p-8 text-center" style={{ background: '#ffffff', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}>
+                <p style={{ color: '#475569', margin: 0 }}>No reviews or quick feedback submitted yet.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {reviewsList.map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="card p-5"
+                    style={{
+                      background: '#ffffff',
+                      borderRadius: 'var(--radius-md)',
+                      border: '1px solid var(--color-border)',
+                      borderLeft: `4px solid ${rev.status === 'hidden' ? '#94a3b8' : '#0284c7'}`,
+                    }}
+                  >
+                    <div className="flex flex-wrap justify-between items-start gap-3">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span style={{ color: '#f59e0b', fontWeight: 700, fontSize: '0.95rem' }}>
+                            {'★'.repeat(Math.round(Number(rev.rating) || 0))}
+                            <span style={{ color: '#cbd5e1' }}>{'★'.repeat(Math.max(0, 5 - Math.round(Number(rev.rating) || 0)))}</span>
+                          </span>
+                          <span className="review-type-badge">
+                            {rev.review_type === 'quick_feedback' ? 'Quick Feedback' : (rev.relationship || 'Review')}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: '0.7rem',
+                              fontWeight: 700,
+                              padding: '2px 8px',
+                              borderRadius: '9999px',
+                              background: rev.status === 'hidden' ? '#f1f5f9' : '#f0fdf4',
+                              color: rev.status === 'hidden' ? '#475569' : '#166534',
+                              border: `1px solid ${rev.status === 'hidden' ? '#cbd5e1' : '#86efac'}`,
+                            }}
+                          >
+                            {rev.status === 'hidden' ? 'Hidden' : 'Published'}
+                          </span>
+                        </div>
+                        {rev.title && <h4 className="font-bold" style={{ color: '#0f172a', margin: '4px 0' }}>{rev.title}</h4>}
+                        <p style={{ color: '#334155', fontSize: '0.88rem', lineHeight: 1.6, margin: '4px 0 8px' }}>{rev.comment}</p>
+                        <div style={{ fontSize: '0.76rem', color: '#475569' }}>
+                          <strong style={{ color: '#0f172a' }}>{rev.reviewer_name}</strong>
+                          {(rev.reviewer_role || rev.organization) && ` • ${[rev.reviewer_role, rev.organization].filter(Boolean).join(', ')}`}
+                          {rev.created_at && ` • ${new Date(rev.created_at).toLocaleString()}`}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={async () => {
+                            const nextStatus = rev.status === 'hidden' ? 'published' : 'hidden';
+                            await updateReviewStatus(rev.id, nextStatus);
+                            setReviewsList((prev) => prev.map((r) => (r.id === rev.id ? { ...r, status: nextStatus } : r)));
+                            showToast(`Review marked as ${nextStatus}.`);
+                          }}
+                        >
+                          {rev.status === 'hidden' ? 'Publish' : 'Hide'}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          style={{ background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', fontWeight: 600 }}
+                          onClick={async () => {
+                            await deleteReview(rev.id);
+                            setReviewsList((prev) => prev.filter((r) => r.id !== rev.id));
+                            showToast('Review deleted.');
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* TAB 7: SETTINGS & SUPABASE CONFIG */}
         {/* ------------------------------------------------------- */}
         {activeTab === 'settings' && (

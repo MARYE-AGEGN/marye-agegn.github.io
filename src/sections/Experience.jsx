@@ -43,11 +43,12 @@ export function Experience({ experience }) {
                     style={{
                       fontSize: 'var(--font-size-xs)',
                       fontFamily: 'var(--font-family-mono)',
-                      color: 'var(--color-text-muted)',
-                      backgroundColor: 'rgba(15, 23, 42, 0.6)',
-                      padding: '0.2rem 0.6rem',
-                      borderRadius: 'var(--radius-xs)',
-                      border: '1px solid var(--color-border)',
+                      fontWeight: 700,
+                      color: '#0369a1',
+                      backgroundColor: '#e0f2fe',
+                      padding: '0.25rem 0.7rem',
+                      borderRadius: 'var(--radius-full)',
+                      border: '1px solid #bae6fd',
                     }}
                   >
                     {entry.period}

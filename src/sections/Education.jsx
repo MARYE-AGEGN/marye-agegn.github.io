@@ -232,7 +232,7 @@ export function Education({ education }) {
                     </div>
 
                     {/* Year Filter Buttons */}
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: 'var(--space-3)' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: 'var(--space-3)' }}>
                       {['Year I', 'Year II', 'Year III', 'Year IV', 'Year V', 'All 62 Courses'].map((yr) => {
                         const isSelected = selectedBscYear === yr;
                         return (
@@ -240,17 +240,7 @@ export function Education({ education }) {
                             key={yr}
                             type="button"
                             onClick={() => setSelectedBscYear(yr)}
-                            style={{
-                              background: isSelected ? 'var(--color-primary)' : '#ffffff',
-                              color: isSelected ? '#ffffff' : 'var(--color-text-secondary)',
-                              border: `1px solid ${isSelected ? 'var(--color-primary)' : 'var(--color-border)'}`,
-                              borderRadius: 'var(--radius-full)',
-                              padding: '2px 10px',
-                              fontSize: '0.72rem',
-                              fontWeight: isSelected ? 600 : 500,
-                              cursor: 'pointer',
-                              transition: 'all 0.15s ease',
-                            }}
+                            className={`category-pill ${isSelected ? 'active' : ''}`}
                           >
                             {yr}
                           </button>

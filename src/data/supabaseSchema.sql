@@ -806,3 +806,46 @@ CREATE POLICY "Admins can manage all webinars"
   TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
+
+-- ==============================================================================
+-- 8. REVIEWS, ACKNOWLEDGEMENTS & VISITOR FEEDBACK
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS public.reviews (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  reviewer_name TEXT NOT NULL,
+  reviewer_role TEXT,
+  organization TEXT,
+  relationship TEXT DEFAULT 'Colleague',
+  rating INT NOT NULL CHECK (rating >= 1 AND rating <= 5),
+  title TEXT,
+  comment TEXT NOT NULL,
+  review_type TEXT NOT NULL DEFAULT 'review', -- 'review' | 'quick_feedback'
+  status TEXT NOT NULL DEFAULT 'published',   -- 'published' | 'hidden'
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_reviews_status ON public.reviews(status, review_type);
+ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public visitors can view published reviews" ON public.reviews;
+CREATE POLICY "Public visitors can view published reviews"
+  ON public.reviews FOR SELECT
+  USING (status = 'published');
+
+DROP POLICY IF EXISTS "Public visitors can submit reviews" ON public.reviews;
+CREATE POLICY "Public visitors can submit reviews"
+  ON public.reviews FOR INSERT
+  TO anon, authenticated
+  WITH CHECK (rating >= 1 AND rating <= 5);
+
+DROP POLICY IF EXISTS "Admins can manage all reviews" ON public.reviews;
+CREATE POLICY "Admins can manage all reviews"
+  ON public.reviews FOR ALL
+  TO authenticated
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+DROP TRIGGER IF EXISTS trg_rate_limit_reviews ON public.reviews;
+CREATE TRIGGER trg_rate_limit_reviews
+  BEFORE INSERT ON public.reviews
+  FOR EACH ROW EXECUTE FUNCTION public.trg_enforce_submission_rate_limit();

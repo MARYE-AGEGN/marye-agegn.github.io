@@ -145,11 +145,12 @@ export class BiomedicalConcierge {
 
     if (detectedIntent === INTENTS.CONTACT_INQUIRY || analysis.isContactInquiry) {
       replyText = `**Direct Contact Details for Marye Agegn:**\n\n` +
+        `• **Address / Base:** Addis Ababa, Ethiopia\n` +
         `• **Email:** maryeagegn2022@gmail.com\n` +
         `• **Academic Email:** 2025254026@student.annauniv.edu\n` +
-        `• **Institutional Affiliation:** Anna University, College of Engineering Guindy (CEG), Chennai, India\n` +
+        `• **Current Graduate Studies (M.E.):** Anna University, College of Engineering Guindy (CEG), Chennai, India\n` +
         `• **Professional Network:** Founder & Lead, Biomedical Horizon Network (BHN)\n` +
-        `• **Collaboration Desk:** You can send direct messages, request professional services, or discuss research partnerships through the Collaboration Desk right on this site.\n\n` +
+        `• **Collaboration Desk:** You can send direct messages, request professional services, or share quick feedback right on this site.\n\n` +
         `Would you like to open the Collaboration Desk to send a message directly to Marye?`;
 
       replyMetadata = {
@@ -247,12 +248,13 @@ export class BiomedicalConcierge {
       const p = siteData.personal;
       replyText = `**Marye Agegn — Biomedical Engineer & Graduate Researcher**\n\n` +
         `${p.summary}\n\n` +
+        `• **Base / Address:** Addis Ababa, Ethiopia\n\n` +
         `**Key Technical Capabilities & Scope:**\n` +
-        `• **Scalable Medical Devices & Hardware:** Designing accessible, cost-effective therapeutic devices (such as her Grade-A rTMS capstone design at the University of Gondar), circuit topology, and IEC 60601 electrical safety compliance.\n` +
+        `• **Medical Device Design & Hardware:** Designing accessible, cost-effective therapeutic devices (such as his Grade-A rTMS capstone design from the University of Gondar), circuit topology, and IEC 60601 electrical safety compliance.\n` +
         `• **Healthcare Technology Management (HTM):** Over 3 years of frontline clinical engineering in Ethiopia—serving as Technical Manager at Shine Business PLC (Addis Ababa), Biomedical Officer for the Central Gondar Zone Health Department, and Hospital Biomedical Engineer with the Amhara Regional Health Bureau.\n` +
-        `• **Graduate Research in Gait Analysis & Mobility:** Currently at Anna University, Chennai, developing ambulatory movement monitoring frameworks using lower-back inertial sensors, single/dual-task walking protocols, and explainable machine learning.\n` +
-        `• **Applied Healthcare AI & Biosignals:** Digital filtering, feature extraction, and deep learning across ECG, EEG, EMG, and kinematic movement time-series.\n\n` +
-        `You can bring technical equipment challenges, sensor selection needs, dataset analysis tasks, or medical device development inquiries to her attention.`;
+        `• **Graduate Research in Gait Analysis & Mobility:** Studying at Anna University (M.E. Biomedical Engineering), developing ambulatory movement monitoring frameworks using lower-back inertial sensors, single/dual-task walking protocols, and explainable machine learning.\n` +
+        `• **Biosignal Processing & Applied ML:** Digital filtering, feature extraction, and interpretable machine learning across physiological and kinematic time-series.\n\n` +
+        `You can bring technical equipment challenges, sensor selection needs, dataset analysis tasks, or medical device development inquiries to his attention.`;
 
       replyMetadata = {
         classification: AI_POLICY.classifications.GENERAL_INFORMATION,
@@ -268,19 +270,12 @@ export class BiomedicalConcierge {
     // =========================================================================
     if (analysis.isServicesQuery) {
       const services = defaultKnowledgeRetriever.getServices();
+      const serviceLines = services
+        .map((svc, idx) => `${idx + 1}. **${svc.title}:** ${svc.brief}`)
+        .join('\n');
       replyText = `**Biomedical Engineering Services Offered by Marye Agegn:**\n\n` +
-        `Marye provides 11 structured engineering services across medical devices, clinical operations, and applied research:\n\n` +
-        `1. **Technical Specification:** Structuring clinical workflows into rigorous engineering parameters and tender benchmarks.\n` +
-        `2. **Procurement and Purchasing:** Pre-procurement technical assessment, vendor compliance, and total cost of ownership evaluation.\n` +
-        `3. **Commissioning & Acceptance Testing:** Pre-clinical electrical safety testing, baseline calibration, and protocol sign-off.\n` +
-        `4. **Installation Support:** Environmental readiness, spatial layout, system interconnects, and functional verification.\n` +
-        `5. **Decommissioning:** Structured medical equipment retirement, hazard isolation, and inventory deregistration.\n` +
-        `6. **Technical Medical Technology Consultation:** Independent advisory on hospital equipment management, failure root-cause analysis, and planning.\n` +
-        `7. **Market Study and Product Design:** Translating unmet clinical needs into practical medical product architectures and low-resource designs.\n` +
-        `8. **Medical Device Regulations & Standards:** IEC 60601 safety review, ISO 13485 concepts, and ISO 14971 risk management guidance.\n` +
-        `9. **Research & Development:** Biosignal processing, gait analysis modeling, and explainable AI for healthcare telemetry.\n` +
-        `10. **Healthcare System Digitalization:** Digital equipment uptime logging, asset tracking workflows, and patient telemetry systems.\n` +
-        `11. **Medical Product Development:** Early-stage device prototyping, sensor integration, microcontroller firmware, and benchtop testing.\n\n` +
+        `Marye provides ${services.length} structured engineering services across clinical operations, medical devices, and applied research:\n\n` +
+        `${serviceLines}\n\n` +
         `If you are unsure which service fits your project, tell me what problem you are solving and I will analyze your requirements.`;
 
       replyMetadata = {

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { siteData } from '../data/siteData';
+import { submitReview } from '../data/contentStore';
 
 const inquiryCategories = [
   { id: 'Research Collaboration', label: 'Research Collaboration', icon: '🔬' },
@@ -13,11 +14,31 @@ const inquiryCategories = [
   { id: 'General inquiry', label: 'General Inquiry', icon: '✉️' },
 ];
 
+const QUICK_RATING_LABELS = {
+  1: 'Needs Improvement',
+  2: 'Fair',
+  3: 'Good',
+  4: 'Very Good',
+  5: 'Excellent',
+};
+
 export function Contact({ onOpenCollaboration }) {
   const contactData = siteData.contact || {};
-  const { title = 'Contact & Collaboration Desk', subtitle = 'Direct Inquiries • Research Partnerships • Technical Consultations', channels = {}, privacyNotice } = contactData;
+  const {
+    title = 'Contact & Inquiries',
+    subtitle = 'Industry Consulting • Research Collaboration • BHN Network',
+    channels = {},
+  } = contactData;
 
   const [copiedKey, setCopiedKey] = useState(null);
+
+  // Quick Feedback & Rating state
+  const [qfRating, setQfRating] = useState(5);
+  const [qfHover, setQfHover] = useState(0);
+  const [qfName, setQfName] = useState('');
+  const [qfComment, setQfComment] = useState('');
+  const [qfSubmitting, setQfSubmitting] = useState(false);
+  const [qfStatus, setQfStatus] = useState(null);
 
   const handleCopy = (key, text) => {
     if (navigator?.clipboard?.writeText) {
@@ -34,12 +55,44 @@ export function Contact({ onOpenCollaboration }) {
     }
   };
 
+  const handleQuickFeedbackSubmit = async (e) => {
+    e.preventDefault();
+    setQfStatus(null);
+    if (!qfComment.trim()) {
+      setQfStatus({ type: 'error', text: 'Please add a short feedback comment.' });
+      return;
+    }
+
+    setQfSubmitting(true);
+    const res = await submitReview({
+      reviewer_name: qfName.trim() || 'Anonymous Visitor',
+      relationship: 'Website Visitor',
+      rating: qfRating,
+      title: 'Quick Rating & Feedback',
+      comment: qfComment.trim(),
+      review_type: 'quick_feedback',
+    });
+    setQfSubmitting(false);
+
+    if (res.success) {
+      setQfName('');
+      setQfComment('');
+      setQfRating(5);
+      setQfStatus({
+        type: 'success',
+        text: 'Thank you for your feedback and rating! It has been recorded.',
+      });
+    } else {
+      setQfStatus({ type: 'error', text: res.error || 'Could not save feedback. Please try again.' });
+    }
+  };
+
+  const displayRating = qfHover || qfRating;
+
   return (
     <section id="contact" className="section-wrapper contact-section" aria-labelledby="contact-title">
       <div className="container">
-        {/* ==================================================================
-            1. SECTION HEADER
-            ================================================================== */}
+        {/* Section Header */}
         <header className="section-header">
           <span className="section-status-badge">Direct Communication Desk</span>
           <h2 id="contact-title" className="section-title">{title}</h2>
@@ -53,90 +106,168 @@ export function Contact({ onOpenCollaboration }) {
         {/* Lead Narrative */}
         <div style={{ maxWidth: '820px', marginBottom: 'var(--space-8)' }}>
           <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-base)', lineHeight: '1.75', margin: 0 }}>
-            Whether you are an academic researcher interested in joint biosignal studies, a healthcare institution seeking clinical engineering consultation, or a professional looking to connect with the Biomedical Horizon Network (BHN), please select a topic below to send a direct message through the website:
+            Select an inquiry category to send a direct message, or leave quick feedback and a rating right alongside it.
           </p>
         </div>
 
-        {/* ==================================================================
-            2. INTERACTIVE COLLABORATION DESK (CATEGORY SELECTORS)
-            ================================================================== */}
-        <div
-          className="card"
-          style={{
-            padding: 'var(--space-6)',
-            background: '#ffffff',
-            border: '1px solid var(--color-border)',
-            borderRadius: 'var(--radius-lg)',
-            marginBottom: 'var(--space-8)',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-          }}
-        >
-          <div style={{ marginBottom: 'var(--space-4)' }}>
-            <h3 style={{ fontSize: 'var(--font-size-md)', fontWeight: 700, color: 'var(--color-text-primary)', margin: '0 0 4px' }}>
-              Select Inquiry Category to Send a Message
-            </h3>
-            <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', margin: 0 }}>
-              Click any area to open the direct messaging form with your context pre-selected:
-            </p>
-          </div>
-
+        {/* 2-Column Split: Inquiry Desk + Quick Feedback & Rating */}
+        <div className="contact-split-grid">
+          {/* Left: Direct Inquiry & Collaboration Desk */}
           <div
+            className="card"
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-              gap: 'var(--space-3)',
-              marginBottom: 'var(--space-6)',
+              padding: 'var(--space-6)',
+              background: '#ffffff',
+              border: '1px solid var(--color-border)',
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
             }}
           >
-            {inquiryCategories.map((cat) => (
+            <div style={{ marginBottom: 'var(--space-4)' }}>
+              <h3 style={{ fontSize: 'var(--font-size-md)', fontWeight: 700, color: '#0f172a', margin: '0 0 4px' }}>
+                Select Inquiry Category to Send a Message
+              </h3>
+              <p style={{ fontSize: 'var(--font-size-xs)', color: '#475569', margin: 0 }}>
+                Click any category to open the direct messaging form with your context pre-selected:
+              </p>
+            </div>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))',
+                gap: 'var(--space-3)',
+                marginBottom: 'var(--space-6)',
+              }}
+            >
+              {inquiryCategories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className="category-pill-btn"
+                  onClick={() => handleCategorySelect(cat.id)}
+                >
+                  <span style={{ fontSize: '1.05rem' }}>{cat.icon}</span>
+                  <span style={{ flex: 1 }}>{cat.label}</span>
+                  <span className="category-pill-arrow" style={{ color: '#0284c7', fontSize: '0.85rem', fontWeight: 800 }}>→</span>
+                </button>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', borderTop: '1px solid var(--color-border-subtle)', paddingTop: 'var(--space-4)' }}>
+              <span style={{ fontSize: 'var(--font-size-xs)', color: '#475569', fontWeight: 500 }}>
+                Prefer to write a general message?
+              </span>
               <button
-                key={cat.id}
                 type="button"
-                className="category-pill-btn"
-                onClick={() => handleCategorySelect(cat.id)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '10px 14px',
-                  background: 'rgba(248, 250, 252, 0.8)',
-                  border: '1px solid var(--color-border)',
-                  borderRadius: 'var(--radius-md)',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  fontSize: 'var(--font-size-xs)',
-                  fontWeight: 600,
-                  color: 'var(--color-text-primary)',
-                  transition: 'border-color 0.2s ease, background 0.2s ease, transform 0.1s ease',
-                }}
+                className="btn btn-primary btn-sm"
+                onClick={() => handleCategorySelect('General inquiry')}
+                style={{ fontWeight: 700 }}
               >
-                <span style={{ fontSize: '1.1rem' }}>{cat.icon}</span>
-                <span style={{ flex: 1 }}>{cat.label}</span>
-                <span style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem' }}>→</span>
+                Open Direct Contact Form ✉️
               </button>
-            ))}
+            </div>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', borderTop: '1px solid var(--color-border-subtle)', paddingTop: 'var(--space-4)' }}>
-            <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
-              Prefer to write a general message?
+          {/* Right: Quick Feedback & Rating Card */}
+          <div className="feedback-card">
+            <span className="review-type-badge" style={{ display: 'inline-block', marginBottom: '8px' }}>
+              Quick Rating
             </span>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => handleCategorySelect('General inquiry')}
-            >
-              Open Direct Contact Form ✉️
-            </button>
+            <h3 style={{ fontSize: 'var(--font-size-md)', fontWeight: 700, color: '#0f172a', margin: '0 0 4px' }}>
+              Short Feedback &amp; Rating
+            </h3>
+            <p style={{ fontSize: 'var(--font-size-xs)', color: '#475569', margin: '0 0 14px', lineHeight: 1.5 }}>
+              Rate your experience with the portfolio, Biomedical MARDA, or Marye&apos;s work.
+            </p>
+
+            <form onSubmit={handleQuickFeedbackSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>
+                  Your Rating <span style={{ color: '#0369a1' }}>({displayRating}/5 — {QUICK_RATING_LABELS[displayRating]})</span>
+                </label>
+                <div className="star-rating-row" role="radiogroup" aria-label="Quick rating out of 5 stars">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      className={`star-rating-btn ${star <= displayRating ? 'filled' : ''}`}
+                      onClick={() => setQfRating(star)}
+                      onMouseEnter={() => setQfHover(star)}
+                      onMouseLeave={() => setQfHover(0)}
+                      aria-label={`Give ${star} out of 5 stars`}
+                      aria-checked={qfRating === star}
+                      role="radio"
+                    >
+                      ★
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="qf-name" style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#0f172a', marginBottom: '4px' }}>
+                  Name (Optional)
+                </label>
+                <input
+                  id="qf-name"
+                  type="text"
+                  className="review-form-input"
+                  placeholder="Your name or leave blank"
+                  value={qfName}
+                  onChange={(e) => setQfName(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="qf-comment" style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#0f172a', marginBottom: '4px' }}>
+                  Short Feedback *
+                </label>
+                <textarea
+                  id="qf-comment"
+                  rows={3}
+                  className="review-form-textarea"
+                  placeholder="Share quick feedback about the website, Biomedical MARDA, or my work..."
+                  value={qfComment}
+                  onChange={(e) => setQfComment(e.target.value)}
+                  required
+                />
+              </div>
+
+              {qfStatus && (
+                <div
+                  role="status"
+                  style={{
+                    padding: '9px 12px',
+                    borderRadius: 'var(--radius-sm)',
+                    fontSize: '0.78rem',
+                    fontWeight: 600,
+                    background: qfStatus.type === 'success' ? '#f0fdf4' : '#fef2f2',
+                    color: qfStatus.type === 'success' ? '#166534' : '#991b1b',
+                    border: `1px solid ${qfStatus.type === 'success' ? '#86efac' : '#fca5a5'}`,
+                  }}
+                >
+                  {qfStatus.type === 'success' ? '✓ ' : '⚠ '}
+                  {qfStatus.text}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="btn btn-primary btn-sm"
+                disabled={qfSubmitting}
+                style={{ width: '100%', fontWeight: 700, padding: '0.6rem 1rem' }}
+              >
+                {qfSubmitting ? 'Sending...' : 'Send Quick Feedback ★'}
+              </button>
+            </form>
           </div>
         </div>
 
-        {/* ==================================================================
-            3. DIRECT VERIFIED CHANNELS (SECONDARY OPTIONS)
-            ================================================================== */}
-        <div style={{ marginBottom: 'var(--space-6)' }}>
-          <h3 style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-muted)', marginBottom: 'var(--space-3)' }}>
-            Direct Institutional &amp; Verified Channels (Secondary)
+        {/* Direct Institutional & Verified Channels */}
+        <div>
+          <h3 style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#475569', marginBottom: 'var(--space-3)' }}>
+            Direct Institutional &amp; Verified Channels
           </h3>
           <div className="contact-channels-grid" role="region" aria-label="Contact Channels">
             {Object.entries(channels).map(([key, item]) => {
@@ -156,7 +287,18 @@ export function Contact({ onOpenCollaboration }) {
                   aria-labelledby={`contact-label-${key}`}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-2)' }}>
-                    <span className="badge-tag" style={{ color: 'var(--color-accent-light)', fontSize: '0.65rem' }}>
+                    <span
+                      style={{
+                        background: '#e0f2fe',
+                        color: '#0369a1',
+                        border: '1px solid #bae6fd',
+                        borderRadius: 'var(--radius-full)',
+                        padding: '2px 8px',
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.04em',
+                      }}
+                    >
                       {item.type ? item.type.toUpperCase() : 'COMMUNICATION'}
                     </span>
                     {isEmail && (
@@ -165,18 +307,24 @@ export function Contact({ onOpenCollaboration }) {
                         className={`contact-copy-btn ${copiedKey === key ? 'copied' : ''}`}
                         onClick={() => handleCopy(key, item.value)}
                         aria-label={`Copy ${item.value} to clipboard`}
-                        style={{ fontSize: '0.7rem' }}
+                        style={{
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                          color: copiedKey === key ? '#166534' : '#0369a1',
+                          background: copiedKey === key ? '#f0fdf4' : '#f0f9ff',
+                          borderColor: copiedKey === key ? '#86efac' : '#7dd3fc',
+                        }}
                       >
                         {copiedKey === key ? 'Copied ✓' : 'Copy Address'}
                       </button>
                     )}
                   </div>
 
-                  <h4 id={`contact-label-${key}`} className="contact-channel-label" style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700, margin: '0 0 2px' }}>
+                  <h4 id={`contact-label-${key}`} className="contact-channel-label" style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700, margin: '0 0 2px', color: '#0f172a' }}>
                     {item.label}
                   </h4>
                   {item.institution && (
-                    <div className="contact-channel-inst" style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', marginBottom: 'var(--space-2)' }}>
+                    <div className="contact-channel-inst" style={{ fontSize: 'var(--font-size-xs)', color: '#475569', marginBottom: 'var(--space-2)' }}>
                       {item.institution}
                     </div>
                   )}
@@ -188,20 +336,20 @@ export function Contact({ onOpenCollaboration }) {
                         target={isEmail ? '_self' : '_blank'}
                         rel={isEmail ? undefined : 'noopener noreferrer'}
                         className="contact-action-link"
-                        style={{ fontSize: 'var(--font-size-xs)', wordBreak: 'break-all' }}
+                        style={{ fontSize: 'var(--font-size-xs)', fontWeight: 600, wordBreak: 'break-all' }}
                       >
                         <span>{item.value}</span>
                         <span aria-hidden="true">{isEmail ? '✉' : '↗'}</span>
                       </a>
                     ) : (
-                      <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
+                      <span style={{ fontSize: 'var(--font-size-xs)', color: '#475569' }}>
                         {item.value}
                       </span>
                     )}
                   </div>
 
                   {item.note && (
-                    <p className="contact-channel-note" style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', margin: '4px 0 0' }}>
+                    <p className="contact-channel-note" style={{ fontSize: '0.72rem', color: '#64748b', margin: '4px 0 0' }}>
                       {item.note}
                     </p>
                   )}
@@ -210,21 +358,6 @@ export function Contact({ onOpenCollaboration }) {
             })}
           </div>
         </div>
-
-        {/* ==================================================================
-            4. PRIVACY & COMMUNICATION NOTICE
-            ================================================================== */}
-        <aside
-          style={{
-            borderTop: '1px solid var(--color-border-subtle)',
-            paddingTop: 'var(--space-4)',
-          }}
-          aria-label="Privacy Standards"
-        >
-          <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', fontStyle: 'italic', margin: 0, lineHeight: '1.5' }}>
-            {privacyNotice}
-          </p>
-        </aside>
       </div>
     </section>
   );

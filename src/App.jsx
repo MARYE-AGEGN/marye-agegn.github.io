@@ -17,6 +17,7 @@ import {
   Media,
   Webinars,
   Vision,
+  Reviews,
 } from './sections';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 
@@ -121,6 +122,7 @@ export function App() {
           <Webinars />
           <Media />
           <Vision onOpenBhnApplication={handleOpenBhnApplication} />
+          <Reviews />
           <Contact contact={contact} onOpenCollaboration={handleOpenGeneralContact} />
         </main>
       )}

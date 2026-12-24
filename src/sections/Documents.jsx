@@ -179,13 +179,6 @@ export function Documents() {
           </>
         )}
 
-        {/* Security / Privacy Guarantee Notice */}
-        <div className="security-notice-callout card mt-8">
-          <div className="notice-icon">🔒</div>
-          <div className="notice-text">
-            <strong>Public Versions Only:</strong> Unpublished thesis work, proprietary hospital documents, and confidential clinical records are excluded.
-          </div>
-        </div>
       </div>
     </section>
   );

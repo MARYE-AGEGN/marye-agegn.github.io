@@ -350,7 +350,7 @@ export class KnowledgeRetriever {
       (q.includes('bsc') || q.includes('undergraduate') || q.includes('gondar'))
     ) {
       return (
-        `Marye's undergraduate curriculum at the University of Gondar provided foundational engineering grounding that directly connects to her current Master's research in gait analysis and mobility assessment at Anna University:\n\n` +
+        `Marye's undergraduate curriculum at the University of Gondar provided foundational engineering grounding that directly connects to his current Master's research in gait analysis and mobility assessment at Anna University:\n\n` +
         `• **Signals & Time-Series Foundations:** *BMED-3140 — Signals and Systems* (Year III, Sem I), *BMED-3231 — Biomedical Signal Processing* (Year III, Sem II), and *Stat-3160 — Probability and Statistics* (Year III, Sem I) provide foundational principles for lower-back inertial sensor signal conditioning and time-series feature extraction.\n` +
         `• **Biomechanics & Kinematics:** *BMED-3221 — Biomechanics* (Year III, Sem I) coupled with supportive *CEng-2061 — Engineering Mechanics I (Statics)* and *MEng-2062 — Dynamics* provide theoretical basis for gait phases, joint kinetics, and human mobility modeling.\n` +
         `• **Sensors & Hardware Interfacing:** *BMED-5152 — Embedded Systems and Interfacing* (Year V, Sem I) and *BMED-4241/5242 — Biomedical Instrumentation I & II* provide practical hardware grounding relevant to wearable telemetry.\n` +
@@ -375,8 +375,8 @@ export class KnowledgeRetriever {
         );
       }
       return (
-        `Yes. Marye studied **BMED-3231 — Biomedical Signal Processing** during her undergraduate degree at the University of Gondar (Year III, Semester II).\n\n` +
-        `In addition, at the graduate level, Marye is currently studying advanced **BO3107 — Biosignal Processing** (5 Credits, PCC Theory & Lab) in her Master of Engineering program at Anna University (Regulations 2023).\n\n` +
+        `Yes. Marye studied **BMED-3231 — Biomedical Signal Processing** during his undergraduate degree at the University of Gondar (Year III, Semester II).\n\n` +
+        `In addition, at the graduate level, Marye is currently studying advanced **BO3107 — Biosignal Processing** (5 Credits, PCC Theory & Lab) in his Master of Engineering program at Anna University (Regulations 2023).\n\n` +
         `*Note: Academic coursework provides theoretical and laboratory grounding and does not imply independent clinical diagnostic certification.*` +
         officialSourceCitation
       );
@@ -395,7 +395,7 @@ export class KnowledgeRetriever {
     if (q.includes('embedded system') || q.includes('bmed-5152')) {
       return (
         `Yes. BMED-5152 — Embedded Systems and Interfacing, Year V Semester I.` +
-        `\n\nAt the graduate level, Marye also studies **BO3204 — Medical Embedded Systems** (5 Credits) in her Master's program at Anna University.` +
+        `\n\nAt the graduate level, Marye also studies **BO3204 — Medical Embedded Systems** (5 Credits) in his Master's program at Anna University.` +
         officialSourceCitation
       );
     }
@@ -436,8 +436,8 @@ export class KnowledgeRetriever {
     // 8. Medical Device Regulation & Standards
     if (q.includes('regulation') || q.includes('standard') || q.includes('bmed-5272') || q.includes('ethics')) {
       return (
-        `Yes. Marye studied **BMED-5272 — Medical Device Regulation and Standards** during her undergraduate degree at the University of Gondar (Year V, Semester II), alongside **BMED-5192 — Engineering and Medical Ethics**.\n\n` +
-        `Her graduate curriculum at Anna University reinforces this via **BO3022 — Medical Device Regulations and Standards** (IEC 60601, ISO 13485, ISO/IEC 17025). Note: Academic course completion represents theoretical grounding and does not constitute official regulatory authority appointment.` +
+        `Yes. Marye studied **BMED-5272 — Medical Device Regulation and Standards** during his undergraduate degree at the University of Gondar (Year V, Semester II), alongside **BMED-5192 — Engineering and Medical Ethics**.\n\n` +
+        `His graduate curriculum at Anna University reinforces this via **BO3022 — Medical Device Regulations and Standards** (IEC 60601, ISO 13485, ISO/IEC 17025). Note: Academic course completion represents theoretical grounding and does not constitute official regulatory authority appointment.` +
         officialSourceCitation
       );
     }
@@ -445,7 +445,7 @@ export class KnowledgeRetriever {
     // 9. Rehabilitation Engineering
     if (q.includes('rehabilitation') || q.includes('bmed-5223')) {
       return (
-        `Yes. Marye studied **BMED-5223 — Rehabilitation Engineering** in Year V Semester II of her University of Gondar BSc curriculum, as well as **BO3251 — Rehabilitation Engineering and Assistive Technology** (covering gait analysis, mobility assessment, and bionic devices) at Anna University.` +
+        `Yes. Marye studied **BMED-5223 — Rehabilitation Engineering** in Year V Semester II of his University of Gondar BSc curriculum, as well as **BO3251 — Rehabilitation Engineering and Assistive Technology** (covering gait analysis, mobility assessment, and bionic devices) at Anna University.` +
         officialSourceCitation
       );
     }

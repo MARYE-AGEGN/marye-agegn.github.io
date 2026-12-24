@@ -146,16 +146,34 @@ export class IntentEngine {
       };
     }
 
-    // 0.1 Direct Contact Inquiries
+    // 0.1 Direct Contact & General Location Inquiries (before generic profile/private matchers)
+    const isPrivateStreetRequest =
+      lower.includes('home address') ||
+      lower.includes('street address') ||
+      lower.includes('residential address') ||
+      lower.includes('house number');
     if (
-      lower.includes('how to contact') ||
-      lower.includes('how can i contact') ||
-      lower.includes('contact information') ||
-      lower.includes('email address') ||
-      lower.includes('phone number') ||
-      lower.includes('reach marye') ||
-      lower.includes('get in touch') ||
-      lower === 'contact'
+      !isPrivateStreetRequest &&
+      (lower.includes('how to contact') ||
+        lower.includes('how can i contact') ||
+        lower.includes('contact information') ||
+        lower.includes('email address') ||
+        lower.includes('phone number') ||
+        lower.includes('reach marye') ||
+        lower.includes('get in touch') ||
+        lower.includes('your address') ||
+        lower.includes('his address') ||
+        lower.includes('marye address') ||
+        lower.includes("marye's address") ||
+        lower.includes('where are you located') ||
+        lower.includes('where is marye') ||
+        lower.includes('where are you based') ||
+        lower.includes('where is he based') ||
+        lower.includes('where do you live') ||
+        lower.includes('where does marye live') ||
+        lower.includes('address') ||
+        lower.includes('location') ||
+        lower === 'contact')
     ) {
       return {
         detectedIntent: INTENTS.CONTACT_INQUIRY,
@@ -360,10 +378,14 @@ export class IntentEngine {
       lower.includes('tell me about marye') ||
       lower.includes('what does marye do') ||
       lower.includes('what are your skills') ||
+      lower.includes('what are his skills') ||
       lower.includes('what are her skills') ||
       lower.includes('what biomedical areas') ||
+      lower.includes('what technologies does he work with') ||
       lower.includes('what technologies does she work with') ||
+      lower.includes('what can he help me with') ||
       lower.includes('what can she help me with') ||
+      lower.includes('can he help with my biomedical project') ||
       lower.includes('can she help with my biomedical project') ||
       lower.includes('what kind of technical problems can i bring') ||
       lower.includes('about marye') ||

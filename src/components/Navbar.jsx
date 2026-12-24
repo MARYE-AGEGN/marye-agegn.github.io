@@ -25,6 +25,7 @@ const dropdownGroups = {
       { id: 'blog', label: 'Blog & Notes' },
       { id: 'webinars', label: 'Webinars & Talks' },
       { id: 'media', label: 'Media' },
+      { id: 'reviews', label: 'Reviews & Feedback' },
     ],
   },
 };
