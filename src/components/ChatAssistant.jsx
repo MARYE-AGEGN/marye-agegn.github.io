@@ -12,6 +12,231 @@ import {
   BiomedicalConcierge,
 } from '../services/ai';
 
+function sanitizeMathSymbols(input = '') {
+  if (!input || typeof input !== 'string') return '';
+  const replaceCmds = (s) =>
+    s
+      .replace(/\\text\{([^}]*)\}/g, '$1')
+      .replace(/\\mathrm\{([^}]*)\}/g, '$1')
+      .replace(/\\(?:geq|ge)\b/g, '≥')
+      .replace(/\\(?:leq|le)\b/g, '≤')
+      .replace(/\\pm\b/g, '±')
+      .replace(/\\mu\b/g, 'μ')
+      .replace(/\\times\b/g, '×')
+      .replace(/\\approx\b/g, '≈')
+      .replace(/\\neq\b/g, '≠')
+      .replace(/\\infty\b/g, '∞')
+      .replace(/\\degree\b|\\deg\b|\^\{\\circ\}|\^\\circ/g, '°')
+      .replace(/\\Omega\b/g, 'Ω')
+      .replace(/\\omega\b/g, 'ω')
+      .replace(/\\alpha\b/g, 'α')
+      .replace(/\\beta\b/g, 'β')
+      .replace(/\\gamma\b/g, 'γ')
+      .replace(/\\Delta\b/g, 'Δ')
+      .replace(/\\delta\b/g, 'δ')
+      .replace(/\\rightarrow\b|\\to\b/g, '→')
+      .replace(/\\%/g, '%')
+      .replace(/\\([a-zA-Z]+)/g, '$1');
+
+  let out = input.replace(/\$\$([\s\S]*?)\$\$/g, (_, inner) => replaceCmds(inner).trim());
+  out = out.replace(/\$([^$\n]+?)\$/g, (match, inner) => {
+    const hasLatexOrMath = /\\[a-zA-Z]+|[=<>^_±≥≤×÷]|Hz|dB|mV|μV|uV|kHz|ms|mm|cm/.test(inner);
+    if (hasLatexOrMath || !/^\d[\d,.]*$/.test(inner.trim())) {
+      return replaceCmds(inner).trim();
+    }
+    return match;
+  });
+  return replaceCmds(out);
+}
+
+function isSafeHref(url = '') {
+  return /^(https?:\/\/|mailto:|#)/i.test(String(url).trim());
+}
+
+function renderInlineFormatting(rawLine, keyPrefix = 'il') {
+  const line = sanitizeMathSymbols(rawLine);
+  const pattern = /(\[[^\]]+\]\([^)]+\)|`[^`]+`|\*\*[^*]+\*\*|\*[^*\n]+\*)/g;
+  const parts = line.split(pattern);
+
+  return parts.map((part, idx) => {
+    const key = `${keyPrefix}-${idx}`;
+    if (!part) return null;
+
+    // Markdown link [label](url)
+    const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (linkMatch) {
+      const [, label, href] = linkMatch;
+      if (isSafeHref(href)) {
+        const isExternal = /^https?:\/\//i.test(href);
+        return (
+          <a
+            key={key}
+            href={href}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+            style={{ color: '#0369a1', fontWeight: 600, textDecoration: 'underline' }}
+          >
+            {label}
+          </a>
+        );
+      }
+      return label;
+    }
+
+    // Inline code `code`
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <code
+          key={key}
+          style={{
+            background: '#f1f5f9',
+            color: '#0f172a',
+            padding: '1px 4px',
+            borderRadius: '4px',
+            fontSize: '0.73rem',
+            fontFamily: 'var(--font-family-mono, monospace)',
+          }}
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+
+    // Bold **text**
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={key} style={{ color: '#0f172a', fontWeight: 700 }}>
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+
+    // Italic *text*
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return <em key={key}>{part.slice(1, -1)}</em>;
+    }
+
+    // Strip any stray unmatched double asterisks
+    return part.replace(/\*\*/g, '');
+  });
+}
+
+function renderFormattedMessage(rawText) {
+  const cleaned = sanitizeMathSymbols(String(rawText || ''));
+  const lines = cleaned.split(/\r?\n/);
+  const nodes = [];
+  let listType = null; // 'ul' | 'ol' | null
+  let listItems = [];
+
+  const flushList = (idx) => {
+    if (!listType || listItems.length === 0) return;
+    const ListTag = listType;
+    nodes.push(
+      <ListTag
+        key={`list-${idx}`}
+        style={{
+          margin: '4px 0 8px 0',
+          paddingLeft: '18px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '4px',
+          listStyleType: listType === 'ul' ? 'disc' : 'decimal',
+        }}
+      >
+        {listItems.map((item, i) => (
+          <li key={`li-${idx}-${i}`} style={{ lineHeight: 1.5, color: '#1e293b' }}>
+            {renderInlineFormatting(item, `li-${idx}-${i}`)}
+          </li>
+        ))}
+      </ListTag>
+    );
+    listType = null;
+    listItems = [];
+  };
+
+  lines.forEach((rawLine, idx) => {
+    const trimmed = rawLine.trim();
+
+    if (!trimmed) {
+      flushList(idx);
+      return;
+    }
+
+    // Horizontal rule --- or ***
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+      flushList(idx);
+      nodes.push(
+        <hr
+          key={`hr-${idx}`}
+          style={{ border: 'none', borderTop: '1px solid #e2e8f0', margin: '8px 0' }}
+        />
+      );
+      return;
+    }
+
+    // Heading ### / ## / #
+    const headingMatch = trimmed.match(/^#{1,4}\s+(.+)$/);
+    if (headingMatch) {
+      flushList(idx);
+      nodes.push(
+        <h4
+          key={`h-${idx}`}
+          style={{
+            fontSize: '0.82rem',
+            fontWeight: 700,
+            color: '#0369a1',
+            margin: nodes.length > 0 ? '10px 0 4px 0' : '0 0 4px 0',
+            lineHeight: 1.35,
+          }}
+        >
+          {renderInlineFormatting(headingMatch[1], `h-${idx}`)}
+        </h4>
+      );
+      return;
+    }
+
+    // Unordered bullet (* , - , • )
+    const ulMatch = trimmed.match(/^(?:[-*•])\s+(.+)$/);
+    if (ulMatch) {
+      if (listType !== 'ul') {
+        flushList(idx);
+        listType = 'ul';
+      }
+      listItems.push(ulMatch[1]);
+      return;
+    }
+
+    // Ordered list (1. , 2. )
+    const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+    if (olMatch) {
+      if (listType !== 'ol') {
+        flushList(idx);
+        listType = 'ol';
+      }
+      listItems.push(olMatch[1]);
+      return;
+    }
+
+    // Regular paragraph
+    flushList(idx);
+    nodes.push(
+      <p
+        key={`p-${idx}`}
+        style={{
+          margin: '0 0 6px 0',
+          lineHeight: 1.55,
+          color: '#1e293b',
+        }}
+      >
+        {renderInlineFormatting(trimmed, `p-${idx}`)}
+      </p>
+    );
+  });
+
+  flushList('end');
+  return nodes;
+}
+
 export function ChatAssistant({ onOpenCollaboration, onOpenServiceRequest, onOpenBhnApplication }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputQuery, setInputQuery] = useState('');
@@ -481,7 +706,7 @@ export function ChatAssistant({ onOpenCollaboration, onOpenServiceRequest, onOpe
                           : m.sender === 'admin'
                           ? '1px solid #86efac'
                           : '1px solid var(--color-border)',
-                      whiteSpace: 'pre-line',
+                      whiteSpace: m.sender === 'user' ? 'pre-line' : 'normal',
                     }}
                   >
                     {m.sender === 'admin' && (
@@ -498,7 +723,11 @@ export function ChatAssistant({ onOpenCollaboration, onOpenServiceRequest, onOpe
                         Official Response from Marye Agegn
                       </div>
                     )}
-                    <div>{m.text}</div>
+                    {m.sender === 'user' ? (
+                      <div>{m.text}</div>
+                    ) : (
+                      <div className="marda-rich-msg">{renderFormattedMessage(m.text)}</div>
+                    )}
 
                     {/* Action link if available */}
                     {m.action && (

@@ -36,6 +36,51 @@ const getGeminiInstance = () => {
   return genAI;
 };
 
+export const cleanLatexAndFormatting = (input = '') => {
+  if (!input || typeof input !== 'string') return '';
+  let text = input;
+
+  // Replace common LaTeX math symbols & commands with clean Unicode
+  const replaceCommands = (s) =>
+    s
+      .replace(/\\text\{([^}]*)\}/g, '$1')
+      .replace(/\\mathrm\{([^}]*)\}/g, '$1')
+      .replace(/\\(?:geq|ge)\b/g, '≥')
+      .replace(/\\(?:leq|le)\b/g, '≤')
+      .replace(/\\pm\b/g, '±')
+      .replace(/\\mu\b/g, 'μ')
+      .replace(/\\times\b/g, '×')
+      .replace(/\\approx\b/g, '≈')
+      .replace(/\\neq\b/g, '≠')
+      .replace(/\\infty\b/g, '∞')
+      .replace(/\\degree\b|\\deg\b|\^\{\\circ\}|\^\\circ/g, '°')
+      .replace(/\\Omega\b/g, 'Ω')
+      .replace(/\\omega\b/g, 'ω')
+      .replace(/\\alpha\b/g, 'α')
+      .replace(/\\beta\b/g, 'β')
+      .replace(/\\gamma\b/g, 'γ')
+      .replace(/\\Delta\b/g, 'Δ')
+      .replace(/\\delta\b/g, 'δ')
+      .replace(/\\rightarrow\b|\\to\b/g, '→')
+      .replace(/\\%/g, '%')
+      .replace(/\\([a-zA-Z]+)/g, '$1');
+
+  // Unwrap inline LaTeX math $...$ without touching plain currency like "$50"
+  text = text.replace(/\$\$([\s\S]*?)\$\$/g, (_, inner) => replaceCommands(inner).trim());
+  text = text.replace(/\$([^$\n]+?)\$/g, (match, inner) => {
+    const hasLatexOrMath = /\\[a-zA-Z]+|[=<>^_±≥≤×÷]|Hz|dB|mV|μV|uV|kHz|ms|mm|cm/.test(inner);
+    if (hasLatexOrMath || !/^\d[\d,.]*$/.test(inner.trim())) {
+      return replaceCommands(inner).trim();
+    }
+    return match;
+  });
+
+  // Also clean any bare LaTeX commands outside dollar delimiters
+  text = replaceCommands(text);
+
+  return text;
+};
+
 /**
  * Dynamically generate a response using Gemini 3.5 Flash Lite
  * Enforces Marye's professional career, field consulting, and service guidelines.
@@ -79,7 +124,8 @@ CORE MISSION & BEHAVIORAL DIRECTIVES:
 4. SAFETY & INTEGRITY:
    - Never diagnose patients or prescribe medical treatments.
    - Never quote hardcoded service prices (state that formal engagement quotes depend on clinical facility scale, bed count, and technical scope).
-   - Keep answers concise, authoritative, polished, and structured with clear Markdown formatting.
+   - Never use LaTeX math syntax or dollar signs (such as $...$, \ge, \le, \mu, \pm). Always use plain Unicode symbols (≥, ≤, ±, μ, ×, °, Ω).
+   - Keep answers concise, scannable, and cleanly formatted for a compact chat window.
 
 Context for current conversation:
 - User Query: "${query}"
@@ -141,7 +187,7 @@ ${context.staticFallbackText ? `- Verified Core Grounding Data: ${context.static
       const result = await Promise.race([sendPromise, timeoutPromise]);
       const text = result?.response?.text();
       if (text && text.trim()) {
-        return text.trim();
+        return cleanLatexAndFormatting(text.trim());
       }
     } catch (err) {
       console.warn(`Gemini (${modelName}) failed, attempting next model:`, err?.message || err);
