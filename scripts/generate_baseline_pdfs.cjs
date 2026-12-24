@@ -41,7 +41,7 @@ async function createAcademicCV() {
   const contactLine = 'Anna University, Chennai, India  |  Email: 2025254026@student.annauniv.edu  |  maryeagegn2022@gmail.com';
   page.drawText(contactLine, { x: margin, y, size: 8.5, font: helvetica, color: mutedColor });
   y -= 12;
-  const linkLine = 'ORCID: 0009-0000-3831-7618  |  GitHub: github.com/MARYE-AGEGN  |  LinkedIn: linkedin.com/in/marye-agegn-88267a212';
+  const linkLine = 'ORCID: 0009-0000-3831-7618  |  GitHub: github.com/MARYE-AGEGN  |  LinkedIn: linkedin.com/in/marye-a-88267a212';
   page.drawText(linkLine, { x: margin, y, size: 8.5, font: helvetica, color: mutedColor });
   y -= 14;
 

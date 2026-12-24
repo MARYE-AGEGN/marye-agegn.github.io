@@ -80,8 +80,8 @@ export const siteData = {
     { id: 'webinars', label: 'Webinars & Talks' },
     { id: 'media', label: 'Media' },
     { id: 'vision', label: 'Vision & BHN' },
-    { id: 'reviews', label: 'Reviews & Feedback' },
     { id: 'contact', label: 'Contact' },
+    { id: 'reviews', label: 'Reviews & Feedback' },
   ],
 
   services: [
@@ -702,8 +702,8 @@ export const siteData = {
       linkedin: {
         label: 'LinkedIn',
         institution: 'Professional Network',
-        value: 'marye-agegn-88267a212',
-        url: 'https://www.linkedin.com/in/marye-agegn-88267a212/',
+        value: 'marye-a-88267a212',
+        url: 'https://www.linkedin.com/in/marye-a-88267a212/',
         type: 'profile',
         note: 'Career history and professional connections',
       },

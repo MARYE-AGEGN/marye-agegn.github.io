@@ -122,8 +122,8 @@ export function App() {
           <Webinars />
           <Media />
           <Vision onOpenBhnApplication={handleOpenBhnApplication} />
-          <Reviews />
           <Contact contact={contact} onOpenCollaboration={handleOpenGeneralContact} />
+          <Reviews />
         </main>
       )}
 
