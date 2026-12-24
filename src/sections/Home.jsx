@@ -38,11 +38,6 @@ export function Home({ home, personal, onOpenContact }) {
         <header className="hero-header">
           <div className="hero-grid">
             <div className="hero-content">
-              <div className="hero-status-pill">
-                <span className="hero-status-dot" aria-hidden="true" />
-                <span>{heroData.statusBadge}</span>
-              </div>
-
               <h1 id="hero-title" className="hero-name">
                 {heroData.name}
               </h1>

@@ -42,7 +42,7 @@ export function App() {
   }, []);
 
   const routeName = currentHash.split('?')[0].split('&')[0].replace(/^\//, '');
-  const isAdminRoute = routeName === 'admin';
+  const isAdminRoute = routeName === 'admin' || currentHash.includes('type=recovery');
 
   const handleOpenGeneralContact = (category = 'General inquiry') => {
     setCollabContext({

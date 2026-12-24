@@ -38,7 +38,8 @@ export function Navbar({ navigation, personal, onOpenSearch, onOpenCollaboration
   const mobileMenuRef = useRef(null);
   const dropdownRefs = useRef({});
 
-  const isMainPage = !currentRoute || currentRoute === 'home';
+  const routeName = String(currentRoute || '').split('?')[0].split('&')[0].replace(/^\//, '');
+  const isMainPage = routeName !== 'admin' && !String(currentRoute || '').includes('type=recovery');
 
   // Active section tracking via IntersectionObserver
   useEffect(() => {
@@ -273,7 +274,7 @@ export function Navbar({ navigation, personal, onOpenSearch, onOpenCollaboration
               fontWeight: 600,
               textDecoration: 'none',
               border: '1px solid var(--color-border)',
-              background: !isMainPage ? 'var(--color-primary)' : 'var(--color-surface)',
+              background: !isMainPage ? 'var(--color-accent, #0284c7)' : 'var(--color-surface)',
               color: !isMainPage ? '#ffffff' : 'var(--color-text)',
             }}
             title={!isMainPage ? 'Return to Public Website' : 'Admin CMS Portal'}
@@ -455,8 +456,8 @@ export function Navbar({ navigation, personal, onOpenSearch, onOpenCollaboration
                 className="badge"
                 style={{
                   textDecoration: 'none',
-                  background: !isMainPage ? 'var(--color-primary)' : 'var(--color-surface)',
-                  color: !isMainPage ? '#ffffff' : 'var(--color-primary)',
+                  background: !isMainPage ? 'var(--color-accent, #0284c7)' : 'var(--color-surface)',
+                  color: !isMainPage ? '#ffffff' : 'var(--color-accent, #0284c7)',
                   fontWeight: 600,
                   padding: '4px 10px',
                   borderRadius: 'var(--radius-full)',
